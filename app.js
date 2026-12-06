@@ -39,22 +39,22 @@
     },
     top: {
       caption:
-        "Top mode (Episode 2, seed 42): front posts are removed and hanging overhead posts block a high approach. WS-PPO detects the absence of front posts from the RNM and enters low under the overhead posts. Without RNM, DivC-PPO cannot read the layout and stalls outside the target.",
+        "Top mode (Episode 2, seed 42): front posts are removed and hanging overhead posts block a high approach. Both policies share the same 2×2 RNM observation; WS-PPO enters low beneath the overhead posts (100.0% collision-free in top mode), while DivC-PPO without a safety constraint reaches 96.0% in top mode.",
       left: {
         name: "WS-PPO (ours)",
-        tag: "100.0% CF in top mode",
+        tag: "100.0% CF (top mode)",
         tagClass: "tag-safe",
         src: "static/video/top_wsppo_close.webm",
         poster: "static/img/top_wsppo_close_poster.webp",
         foot: "Enters low beneath the overhead posts and aligns to the target.",
       },
       mid: {
-        name: "DivC-PPO (without RNM)",
-        tag: "0.8% CF in top mode",
+        name: "DivC-PPO (no safety)",
+        tag: "96.0% CF (top mode)",
         tagClass: "tag-warn",
-        src: "static/video/top_divcppo_close.webm",
-        poster: "static/img/top_divcppo_close_poster.webp",
-        foot: "12-D positioning state only; stalls before reaching the target.",
+        src: "static/video/top_divcrnm_close.webm",
+        poster: "static/img/top_divcrnm_close_poster.webp",
+        foot: "Same 2×2 RNM observation and fixed contact penalty (−30), without Lagrangian control.",
       },
       wrist: {
         name: "Eye-in-hand view",

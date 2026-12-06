@@ -29,7 +29,7 @@ CLIPS = [
     ("bottom_wsppo_wrist",   "Q1_ws-ppo_2x2_seed42",       "camera_det",  2, 0, 115, (480, 480), 45),
     # Top mode (Episode 2, seed 42): hanging overhead posts -> arm enters low under them
     ("top_wsppo_close",      "Q1_ws-ppo_2x2_seed42",       "scene_close", 1, 0, 115, (720, 405), 55),
-    ("top_divcppo_close",    "Q1_divc-ppo_seed42",         "scene_close", 1, 0, 115, (720, 405), 55),
+    ("top_divcrnm_close",    "Q1_divc-rnm_2x2_seed42",     "scene_close", 1, 0, 115, (720, 405), 55),
     ("top_wsppo_wide",       "Q1_ws-ppo_2x2_seed42",       "scene_wide",  1, 0, 115, (720, 405), 55),
     ("top_wsppo_wrist",      "Q1_ws-ppo_2x2_seed42",       "camera_det",  1, 0, 115, (480, 480), 45),
     # Mechanism control: Q2d scalar cost freezes outside the enclosure (same Episode 3)
