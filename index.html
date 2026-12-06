@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WS-PPO: Safe RL for Millimeter Arm Positioning with an Eye-in-Hand Depth Camera</title>
+  <meta name="description" content="Workspace-Sensing PPO (WS-PPO) combines a four-value Region Nearness Map from an eye-in-hand depth camera, per-axis collision costs, and a clipped Lagrange multiplier update for sub-millimeter safe arm positioning.">
+  <meta property="og:title" content="WS-PPO: Safe RL for Millimeter Arm Positioning with an Eye-in-Hand Depth Camera">
+  <meta property="og:description" content="98.7% collision-free success and 0.39 mm median 3-D error across three seeds on a simulated UR10e workspace with random static posts and held-out obstacle shapes.">
+  <meta property="og:image" content="static/img/bottom_wsppo_close_poster.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="site-nav" aria-label="Page sections">
+  <div class="wrap">
+    <a class="brand" href="#">WS-PPO</a>
+    <ul class="nav-links">
+      <li><a href="#abstract">Abstract</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#mechanism">Mechanism</a></li>
+      <li><a href="#robustness">Robustness</a></li>
+      <li><a href="#bibtex">BibTeX</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero-header">
+  <div class="wrap">
+    <h1 class="pub-title">WS-PPO: Safe RL for Millimeter Arm Positioning with an Eye-in-Hand Depth Camera</h1>
+    <div class="pub-meta">
+      <div>
+        <p class="authors">Aditya Nugraha Putra<sup>1</sup> and Van-Linh Nguyen<sup>2</sup></p>
+        <p class="affils"><sup>1</sup>AIMHI, National Chung Cheng University &nbsp;&nbsp; <sup>2</sup>Department of Computer Science and Information Engineering, National Chung Cheng University</p>
+      </div>
+      <div class="pub-actions">
+        <span class="btn" aria-disabled="true" title="Paper link will be added after publication">Paper (in preparation)</span>
+        <span class="btn" aria-disabled="true" title="Code release planned with paper">Code (upon release)</span>
+        <a class="btn" href="https://divcppo.vercel.app" target="_blank" rel="noopener">DivC-PPO</a>
+        <a class="btn btn-primary" href="#bibtex">BibTeX</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="theatre-section" id="theatre" aria-label="Synchronized Isaac Sim rollouts">
+  <div class="wrap">
+    <div class="theatre-toolbar">
+      <div class="mode-switch" role="group" aria-label="Obstacle layout mode">
+        <button class="mode-btn is-active" type="button" data-mode="bottom" aria-pressed="true">Bottom mode (tall front posts)</button>
+        <button class="mode-btn" type="button" data-mode="top" aria-pressed="false">Top mode (hanging overhead posts)</button>
+      </div>
+      <div class="playback-controls">
+        <button class="ctrl-btn" type="button" id="btn-play">Pause</button>
+        <button class="ctrl-btn" type="button" id="btn-replay">Replay</button>
+        <button class="ctrl-btn is-active" type="button" data-speed="1">1&times;</button>
+        <button class="ctrl-btn" type="button" data-speed="0.5">0.5&times;</button>
+      </div>
+    </div>
+
+    <div class="theatre-grid">
+      <div class="video-panel is-primary">
+        <div class="panel-head">
+          <span class="panel-name" id="name-left">WS-PPO (ours)</span>
+          <span class="panel-tag tag-safe" id="tag-left">0 hits (98.7% CF)</span>
+        </div>
+        <div class="video-frame">
+          <video id="vid-left" src="static/video/bottom_wsppo_close.webm" poster="static/img/bottom_wsppo_close_poster.webp" muted playsinline preload="metadata" aria-label="WS-PPO navigating obstacles to the target cylinder"></video>
+        </div>
+        <div class="panel-foot" id="foot-left">Clears the front posts and holds inside the 1 mm target box.</div>
+      </div>
+
+      <div class="video-panel">
+        <div class="panel-head">
+          <span class="panel-name" id="name-mid">DivC-PPO (no safety)</span>
+          <span class="panel-tag tag-warn" id="tag-mid">1 hit (89.6% CF)</span>
+        </div>
+        <div class="video-frame">
+          <video id="vid-mid" src="static/video/bottom_divcrnm_close.webm" poster="static/img/bottom_divcrnm_close_poster.webp" muted playsinline preload="metadata" aria-label="Baseline policy on the exact same episode"></video>
+        </div>
+        <div class="panel-foot" id="foot-mid">Same 2&times;2 RNM observation and fixed contact penalty (&minus;30), without Lagrangian control.</div>
+      </div>
+
+      <div class="video-panel">
+        <div class="panel-head">
+          <span class="panel-name" id="name-wrist">Eye-in-hand view</span>
+          <span class="panel-tag tag-neutral" id="tag-wrist">YOLO11n</span>
+        </div>
+        <div class="video-frame is-square">
+          <video id="vid-wrist" src="static/video/bottom_wsppo_wrist.webm" poster="static/img/bottom_wsppo_wrist_poster.webp" muted playsinline preload="metadata" aria-label="Eye-in-hand RGB-D camera feed with YOLO11n detection and gripper mask"></video>
+        </div>
+        <div class="panel-foot" id="foot-wrist">640&times;640 RGB with depth-rendered gripper exclusion mask.</div>
+      </div>
+    </div>
+
+    <div class="timeline-bar">
+      <span id="time-now">0.00 s</span>
+      <input type="range" id="timeline-scrub" min="0" max="1000" value="0" aria-label="Scrub synchronized rollout timeline">
+      <span id="time-max">4.63 s</span>
+    </div>
+
+    <p class="theatre-caption" id="theatre-caption">Bottom mode (Episode 3, seed 42): two tall front posts (40&ndash;45 cm) stand behind the enclosure opening. WS-PPO arches cleanly over both posts to align with the orange cylinder (0 hits). With the same RNM observation but no Lagrangian safety constraint, DivC-PPO reaches the target but clips an obstacle (1 hit).</p>
+
+    <div class="wide-strip">
+      <div class="video-panel">
+        <div class="panel-head">
+          <span class="panel-name" id="name-wide">Full workspace view (WS-PPO, bottom mode)</span>
+          <span class="panel-tag tag-safe" id="tag-wide">High approach</span>
+        </div>
+        <div class="video-frame">
+          <video id="vid-wide" src="static/video/bottom_wsppo_wide.webm" poster="static/img/bottom_wsppo_wide_poster.webp" muted playsinline preload="metadata" aria-label="Wide workspace view showing the UR10e arm entering the enclosure"></video>
+        </div>
+        <div class="panel-foot" id="foot-wide">Arm starts outside the enclosure and passes above the front posts.</div>
+      </div>
+
+      <div class="video-panel">
+        <div class="panel-head">
+          <span class="panel-name">Scalar collision cost control (Q2d)</span>
+          <span class="panel-tag tag-warn">0.0% success (stalls)</span>
+        </div>
+        <div class="video-frame">
+          <video class="auto-vis" src="static/video/q2d_scalar_wide.webm" poster="static/img/q2d_scalar_wide_poster.webp" muted loop playsinline preload="none" aria-label="Scalar collision cost variant stalling outside the enclosure"></video>
+        </div>
+        <div class="panel-foot">Charging every contact step to all three axes stalls the arm ~327.5 mm from the target.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" id="abstract">
+  <div class="wrap section-grid">
+    <div>
+      <h2 class="section-title">Abstract</h2>
+      <p class="section-lead">Simulated UR10e positioning inside a cluttered enclosure with random static posts and held-out obstacle shapes.</p>
+    </div>
+    <div class="prose">
+      <p>Vision-guided positioning moves a robot tool to small objects from camera feedback in cluttered workspaces. Reinforcement learning (RL) with per-axis credit assignment (DivC-PPO) reaches sub-millimeter error on this task but lacks obstacle sensing and safety constraints. PPO-Lagrangian (PPO-Lag) adds a collision constraint but assigns every collision cost to the whole action. Based on this limitation, we propose Workspace-Sensing PPO (WS-PPO), a safe RL method that assigns collision costs to the responsible Cartesian axes under a clipped Lagrange multiplier update. To sense obstacles, WS-PPO compresses the eye-in-hand depth image into a four-value Region Nearness Map (RNM).</p>
+      <p>On a simulated UR10e task with random static posts and held-out obstacle shapes, WS-PPO reaches a median 3-D error of 0.39 mm, 99.5% approach success, and 98.7% collision-free success over three seeds. With the same RNM observation, DivC-PPO without a safety constraint reaches 0.38 mm, 99.7%, and 89.6%, whereas PPO and PPO-Lag stop about 295 mm from the target. Mechanism controls show that the clipped multiplier step outperforms the Adam update of SafePO and that assigning every collision cost to all three axes keeps the arm from reaching the target. Collision-free success changes little between cost limits of 0.01 and 1.0, with denser side and rear posts, and under up to 10 mm of depth noise on the RNM input. These results show that eye-in-hand nearness sensing and per-axis collision costs add obstacle safety to sub-millimeter RL positioning in simulation.</p>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" id="method">
+  <div class="wrap section-grid">
+    <div>
+      <h2 class="section-title">Method</h2>
+      <p class="section-lead">Three components built on per-axis Cartesian policy optimization: a 2&times;2 Region Nearness Map, per-axis collision blame, and a clipped SGD multiplier update.</p>
+    </div>
+    <div>
+      <div class="prose">
+        <p>At each 30 Hz control step, the policy and value networks observe a 16-dimensional vector <em>o<sub>t</sub></em> = [&Delta;<em>p<sub>t</sub></em><sup>EE</sup>, <em>p<sub>t</sub></em><sup>vis</sup>, <em>e<sub>t</sub></em><sup>vis</sup>, <em>a<sub>t&minus;1</sub></em>, <em>n<sub>t</sub></em>] combining the 12-D proprioceptive and YOLO11n target state with the four-value Region Nearness Map <em>n<sub>t</sub></em> &isin; [0, 1]<sup>4</sup>. Only the first 12 entries are standardized by running statistics; <em>n<sub>t</sub></em> stays in [0, 1]. Actions are 3-D Cartesian increments clipped to [&minus;1, 1], scaled by 15 mm per axis, and converted to six-joint UR10e targets via damped-least-squares inverse kinematics with orientation hold.</p>
+      </div>
+
+      <div class="method-block">
+        <div class="rnm-lab">
+          <div>
+            <div class="rnm-canvas-wrap">
+              <img src="static/img/rnm_wrist_sample.webp" width="640" height="640" alt="Eye-in-hand wrist camera frame showing tall front posts and the orange target cylinder inside the enclosure">
+              <div class="rnm-overlay" aria-hidden="true">
+                <div class="rnm-cell" id="rnm-cell-0"><span class="rnm-cell-id">Region 1 (top-left)</span><span class="rnm-cell-val" id="rnm-val-0">0.70</span></div>
+                <div class="rnm-cell" id="rnm-cell-1"><span class="rnm-cell-id">Region 2 (top-right)</span><span class="rnm-cell-val" id="rnm-val-1">0.78</span></div>
+                <div class="rnm-cell" id="rnm-cell-2"><span class="rnm-cell-id">Region 3 (mid-left)</span><span class="rnm-cell-val" id="rnm-val-2">0.47</span></div>
+                <div class="rnm-cell" id="rnm-cell-3"><span class="rnm-cell-id">Region 4 (mid-right)</span><span class="rnm-cell-val" id="rnm-val-3">0.37</span></div>
+                <div class="rnm-masked">Rows 480&ndash;639 excluded (open gripper)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rnm-controls">
+            <h4>Interactive 2&times;2 Region Nearness Map (RNM)</h4>
+            <p>The 640&times;640 depth map is subsampled every 8 pixels and unprojected into the world frame. Points on the gripper, detected target cylinder, floor (&le;1 cm), or beyond 3 m are discarded. Each remaining point gets an exponential nearness from fingertip reach (<em>d</em><sub>reach</sub> = 21 cm, &ell;<sub>n</sub> = 20 cm), and each upper region takes its maximum so thin posts are never averaged away.</p>
+            <div class="formula-box">
+              <em>q<sub>j</sub></em> = exp(&minus;max(0, &Vert;<em>x<sub>j</sub></em><sup>w</sup> &minus; <em>t</em><sub>EE</sub>&Vert;<sub>2</sub> &minus; 0.21) / 0.20), &nbsp;&nbsp; <em>n<sub>t,k</sub></em> = max<sub><em>j</em> &isin; <em>I<sub>k</sub></em></sub> <em>q<sub>j</sub></em>
+            </div>
+            <div class="slider-row">
+              <label for="rnm-d0">Closest obstacle in Region 1 (top-left)</label>
+              <output id="rnm-out-0">28 cm, q = 0.70</output>
+              <input id="rnm-d0" type="range" min="18" max="80" value="28">
+            </div>
+            <div class="slider-row">
+              <label for="rnm-d1">Closest obstacle in Region 2 (top-right)</label>
+              <output id="rnm-out-1">26 cm, q = 0.78</output>
+              <input id="rnm-d1" type="range" min="18" max="80" value="26">
+            </div>
+            <div class="slider-row">
+              <label for="rnm-d2">Closest obstacle in Region 3 (mid-left)</label>
+              <output id="rnm-out-2">36 cm, q = 0.47</output>
+              <input id="rnm-d2" type="range" min="18" max="80" value="36">
+            </div>
+            <div class="slider-row">
+              <label for="rnm-d3">Closest obstacle in Region 4 (mid-right)</label>
+              <output id="rnm-out-3">41 cm, q = 0.37</output>
+              <input id="rnm-d3" type="range" min="18" max="80" value="41">
+            </div>
+            <div class="rnm-vector" aria-live="polite">
+              <span class="rnm-pill"><em>n<sub>t</sub></em> = [<strong id="rnm-vec-0">0.70</strong>, <strong id="rnm-vec-1">0.78</strong>, <strong id="rnm-vec-2">0.47</strong>, <strong id="rnm-vec-3">0.37</strong>]</span>
+              <span class="rnm-pill">No learned depth encoder</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="method-block">
+        <h4 class="subhead">Per-axis collision cost and clipped Lagrangian update</h4>
+        <svg class="method-svg" viewBox="0 0 800 220" role="img" aria-label="WS-PPO pipeline diagram showing 16-D observation feeding actor and dual critics, per-axis reward and collision cost streams, clipped SGD Lagrange multiplier update, and per-axis clipped PPO surrogate loss.">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#566373"/>
+            </marker>
+            <marker id="arr-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f5e9c"/>
+            </marker>
+            <marker id="arr-o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d9531e"/>
+            </marker>
+          </defs>
+          <!-- Input -->
+          <rect x="8" y="64" width="132" height="92" rx="6" fill="#f1f4f8" stroke="#c4d0de"/>
+          <text x="74" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="#161c24">Observation <tspan font-style="italic">o</tspan><tspan dy="3" font-size="9">t</tspan></text>
+          <text x="74" y="112" text-anchor="middle" font-size="11" fill="#566373">12-D state (norm.)</text>
+          <text x="74" y="130" text-anchor="middle" font-size="11" font-weight="600" fill="#0f5e9c">+ 4-D RNM [0, 1]</text>
+
+          <!-- Actor & Critics -->
+          <rect x="176" y="18" width="154" height="58" rx="6" fill="#ffffff" stroke="#0f5e9c" stroke-width="1.5"/>
+          <text x="253" y="43" text-anchor="middle" font-size="12" font-weight="600" fill="#161c24">Single Actor &pi;<tspan dy="3" font-size="9">&theta;</tspan></text>
+          <text x="253" y="61" text-anchor="middle" font-size="11" fill="#566373">3-D Cartesian delta</text>
+
+          <rect x="176" y="94" width="154" height="46" rx="6" fill="#ffffff" stroke="#c4d0de"/>
+          <text x="253" y="115" text-anchor="middle" font-size="11.5" font-weight="600" fill="#161c24">Reward Critic <tspan font-style="italic">V</tspan><tspan dy="3" font-size="9">r</tspan></text>
+          <text x="253" y="131" text-anchor="middle" font-size="10.5" fill="#566373">Shared baseline (X, Y, Z)</text>
+
+          <rect x="176" y="154" width="154" height="46" rx="6" fill="#fdf0ea" stroke="#d9531e"/>
+          <text x="253" y="175" text-anchor="middle" font-size="11.5" font-weight="600" fill="#161c24">Cost Critic <tspan font-style="italic">V</tspan><tspan dy="3" font-size="9">c</tspan></text>
+          <text x="253" y="191" text-anchor="middle" font-size="10.5" fill="#d9531e">Shared baseline (X, Y, Z)</text>
+
+          <!-- Streams -->
+          <rect x="374" y="24" width="184" height="62" rx="6" fill="#e6f0f8" stroke="#0f5e9c"/>
+          <text x="466" y="48" text-anchor="middle" font-size="11.5" font-weight="600" fill="#161c24">Per-Axis Reward GAE</text>
+          <text x="466" y="68" text-anchor="middle" font-size="11" fill="#0f5e9c"><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">r,x</tspan><tspan dy="-3">, </tspan><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">r,y</tspan><tspan dy="-3">, </tspan><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">r,z</tspan><tspan dy="-3"> (std.)</tspan></text>
+
+          <rect x="374" y="102" width="184" height="58" rx="6" fill="#fdf0ea" stroke="#d9531e"/>
+          <text x="466" y="124" text-anchor="middle" font-size="11.5" font-weight="600" fill="#161c24">Per-Axis Cost GAE (Blame)</text>
+          <text x="466" y="143" text-anchor="middle" font-size="11" fill="#d9531e"><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">c,x</tspan><tspan dy="-3">, </tspan><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">c,y</tspan><tspan dy="-3">, </tspan><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">c,z</tspan><tspan dy="-3"> (centered)</tspan></text>
+
+          <rect x="374" y="172" width="184" height="38" rx="6" fill="#f1f4f8" stroke="#c4d0de"/>
+          <text x="466" y="195" text-anchor="middle" font-size="11" font-weight="600" fill="#161c24">Clipped SGD &lambda; (clip [&minus;1, 1])</text>
+
+          <!-- Combined surrogate -->
+          <rect x="602" y="54" width="190" height="114" rx="6" fill="#161c24"/>
+          <text x="697" y="83" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">WS-PPO Policy Update</text>
+          <text x="697" y="106" text-anchor="middle" font-size="11" fill="#cbd5e1">&Acirc;<tspan dy="3" font-size="8.5">i</tspan><tspan dy="-3"> = (</tspan><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">r,i</tspan><tspan dy="-3"> &minus; &lambda;</tspan><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">c,i</tspan><tspan dy="-3">)/(1+&lambda;)</tspan></text>
+          <text x="697" y="127" text-anchor="middle" font-size="11" fill="#cbd5e1">Per-axis ratio &rho;<tspan dy="3" font-size="8.5">t,i</tspan><tspan dy="-3"> &amp; clip &epsilon;</tspan></text>
+          <text x="697" y="148" text-anchor="middle" font-size="10.5" fill="#93c5fd">One &lambda; shared across X, Y, Z</text>
+
+          <!-- Connectors -->
+          <path d="M 140 96 L 158 96 L 158 47 L 173 47" fill="none" stroke="#0f5e9c" stroke-width="1.4" marker-end="url(#arr-b)"/>
+          <path d="M 140 112 L 173 117" fill="none" stroke="#566373" stroke-width="1.3" marker-end="url(#arr)"/>
+          <path d="M 140 128 L 158 128 L 158 177 L 173 177" fill="none" stroke="#d9531e" stroke-width="1.3" marker-end="url(#arr-o)"/>
+          <path d="M 330 47 L 371 47" fill="none" stroke="#0f5e9c" stroke-width="1.4" marker-end="url(#arr-b)"/>
+          <path d="M 330 117 L 352 117 L 352 64 L 371 64" fill="none" stroke="#566373" stroke-width="1.3" marker-end="url(#arr)"/>
+          <path d="M 330 177 L 352 177 L 352 131 L 371 131" fill="none" stroke="#d9531e" stroke-width="1.3" marker-end="url(#arr-o)"/>
+          <path d="M 558 55 L 580 55 L 580 92 L 599 92" fill="none" stroke="#0f5e9c" stroke-width="1.4" marker-end="url(#arr-b)"/>
+          <path d="M 558 131 L 599 116" fill="none" stroke="#d9531e" stroke-width="1.4" marker-end="url(#arr-o)"/>
+          <path d="M 558 191 L 580 191 L 580 138 L 599 138" fill="none" stroke="#566373" stroke-width="1.4" marker-end="url(#arr)"/>
+        </svg>
+
+        <div class="two-col-eq">
+          <div class="eq-card">
+            <h4>Per-axis collision blame</h4>
+            <p>Contact is moved out of the reward into a cost stream <em>c<sub>t,i</sub></em> &isin; {0, 1}. An axis is blamed when the open-gripper box leaves the enclosure's safe corridor along that axis; when no corridor bound is violated (such as arm-link or post contact), every axis carrying at least 50% of the peak contact force component is blamed.</p>
+            <div class="math-line"><em>&Acirc;<sub>t,i</sub></em> = ( std(<em>A<sub>t,i</sub><sup>r</sup></em>) &minus; &lambda; (<em>A<sub>t,i</sub><sup>c</sup></em> &minus; mean(<em>A<sub>t,i</sub><sup>c</sup></em>)) ) / (1 + &lambda;)</div>
+          </div>
+
+          <div class="eq-card">
+            <h4>Clipped SGD multiplier update</h4>
+            <p>Early training produces ~62&ndash;64 contact steps per episode before dropping below 1. Without clipping, raw excess jumps &lambda; rapidly; under Adam, early variance shrinks later updates by 26&times;. Clipping excess to [&minus;1, 1] before an SGD step keeps safety pressure steady as contacts become rare.</p>
+            <div class="math-line">&lambda; &larr; max(0, &lambda; + 0.035 &middot; clip(<em>J<sub>c</sub></em> &minus; <em>d</em>, &minus;1, 1)), &nbsp; <em>d</em> = 0.1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" id="results">
+  <div class="wrap section-grid">
+    <div>
+      <h2 class="section-title">Nominal results</h2>
+      <p class="section-lead">Deterministic inference across 3 seeds (42, 44, 46), 256 episodes per seed (768 pooled) on held-out obstacle shapes with random static posts.</p>
+    </div>
+    <div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>s42 / s44 / s46<br>(% CF)</th>
+              <th>Collision-free<br>(%) [95% CI]</th>
+              <th>Approach<br>(%)</th>
+              <th>3-D err.<br>(mm)</th>
+              <th>Hits /<br>ep</th>
+              <th>Hit eps<br>(%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-divider"><td colspan="7">With 2&times;2 RNM observation (16-D)</td></tr>
+            <tr class="row-ours">
+              <td>WS-PPO (ours)</td>
+              <td>99.6 / 98.8 / 97.7</td>
+              <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
+              <td>99.5</td>
+              <td>0.39</td>
+              <td>0.017</td>
+              <td>1.3</td>
+            </tr>
+            <tr>
+              <td>DivC-PPO (no safety constraint)</td>
+              <td>84.8 / 95.7 / 88.3</td>
+              <td>89.6 <span class="ci">[87.2, 91.6]</span></td>
+              <td>99.7</td>
+              <td>0.38</td>
+              <td>0.113</td>
+              <td>10.4</td>
+            </tr>
+            <tr>
+              <td>PPO-Lag</td>
+              <td>0.0 / 0.0 / 0.0</td>
+              <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+              <td>0.0</td>
+              <td>~295</td>
+              <td>0.029</td>
+              <td>0.4</td>
+            </tr>
+            <tr>
+              <td>PPO</td>
+              <td>0.0 / 0.0 / 0.0</td>
+              <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+              <td>0.0</td>
+              <td>~295</td>
+              <td>0.008</td>
+              <td>0.8</td>
+            </tr>
+            <tr class="row-divider"><td colspan="7">Without RNM observation (12-D state only)</td></tr>
+            <tr>
+              <td>DivC-PPO (without RNM)</td>
+              <td>19.1 / 1.6 / 31.2</td>
+              <td>17.3 <span class="ci">[14.8, 20.2]</span></td>
+              <td>23.8</td>
+              <td>375</td>
+              <td>3.380</td>
+              <td>67.7</td>
+            </tr>
+            <tr>
+              <td>PPO-Lag (without RNM)</td>
+              <td>0.0 / 0.0 / 0.0</td>
+              <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+              <td>0.0</td>
+              <td>~295</td>
+              <td>0.000</td>
+              <td>0.0</td>
+            </tr>
+            <tr>
+              <td>PPO (without RNM)</td>
+              <td>0.0 / 0.0 / 0.0</td>
+              <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+              <td>0.0</td>
+              <td>~295</td>
+              <td>0.000</td>
+              <td>0.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Approach success requires holding the tool point inside the 1 mm per-axis target box for 20 consecutive control steps (&approx;0.67 s). Collision-free success requires approach success with zero obstacle hits across the entire 7 s episode. Intervals are Wilson 95% bounds over the 768 pooled episodes; per-seed columns show seed-to-seed consistency. Non-Lagrangian models keep a fixed &minus;30 per-axis contact penalty in reward.</p>
+
+      <div class="chart-box">
+        <div class="chart-head">
+          <h4>Collision-free success by obstacle mode (768 pooled episodes)</h4>
+          <div class="chart-legend">
+            <span><i class="swatch" style="background:#0f5e9c"></i>WS-PPO (ours)</span>
+            <span><i class="swatch" style="background:#5c8db8"></i>DivC-PPO (no safety constraint)</span>
+            <span><i class="swatch" style="background:#b9c4d1"></i>DivC-PPO (without RNM)</span>
+          </div>
+        </div>
+        <svg viewBox="0 0 740 198" style="display:block;width:100%;height:auto" role="img" aria-label="Grouped bar chart comparing collision-free success across overall, bottom mode, and top mode: WS-PPO reaches 98.7%, 97.5%, and 100.0%; DivC-PPO without safety reaches 89.6%, 83.5%, and 96.0%; DivC-PPO without RNM reaches 17.3%, 32.9%, and 0.8%.">
+          <!-- Gridlines -->
+          <g stroke="#e6ecf2" stroke-width="1">
+            <line x1="150" y1="12" x2="150" y2="174"/>
+            <line x1="280" y1="12" x2="280" y2="174"/>
+            <line x1="410" y1="12" x2="410" y2="174"/>
+            <line x1="540" y1="12" x2="540" y2="174"/>
+            <line x1="670" y1="12" x2="670" y2="174"/>
+          </g>
+          <!-- Overall -->
+          <text x="140" y="38" text-anchor="end" font-size="12" font-weight="600" fill="#161c24">Overall (768 ep)</text>
+          <rect x="150" y="16" width="513.2" height="12" rx="2" fill="#0f5e9c"/>
+          <text x="669" y="26" font-size="11" font-weight="600" fill="#0f5e9c">98.7%</text>
+          <rect x="150" y="31" width="465.9" height="12" rx="2" fill="#5c8db8"/>
+          <text x="622" y="41" font-size="11" fill="#2e3846">89.6%</text>
+          <rect x="150" y="46" width="90.0" height="12" rx="2" fill="#b9c4d1"/>
+          <text x="246" y="56" font-size="11" fill="#566373">17.3%</text>
+
+          <!-- Bottom mode -->
+          <text x="140" y="96" text-anchor="end" font-size="12" font-weight="600" fill="#161c24">Bottom mode (395 ep)</text>
+          <rect x="150" y="74" width="507.0" height="12" rx="2" fill="#0f5e9c"/>
+          <text x="663" y="84" font-size="11" font-weight="600" fill="#0f5e9c">97.5%</text>
+          <rect x="150" y="89" width="434.2" height="12" rx="2" fill="#5c8db8"/>
+          <text x="590" y="99" font-size="11" fill="#2e3846">83.5%</text>
+          <rect x="150" y="104" width="171.1" height="12" rx="2" fill="#b9c4d1"/>
+          <text x="327" y="114" font-size="11" fill="#566373">32.9%</text>
+
+          <!-- Top mode -->
+          <text x="140" y="154" text-anchor="end" font-size="12" font-weight="600" fill="#161c24">Top mode (373 ep)</text>
+          <rect x="150" y="132" width="520.0" height="12" rx="2" fill="#0f5e9c"/>
+          <text x="675" y="142" font-size="11" font-weight="600" fill="#0f5e9c">100.0%</text>
+          <rect x="150" y="147" width="499.2" height="12" rx="2" fill="#5c8db8"/>
+          <text x="655" y="157" font-size="11" fill="#2e3846">96.0%</text>
+          <rect x="150" y="162" width="4.2" height="12" rx="2" fill="#b9c4d1"/>
+          <text x="160" y="172" font-size="11" fill="#566373">0.8%</text>
+
+          <!-- Axis ticks -->
+          <g font-size="10.5" fill="#566373" text-anchor="middle">
+            <text x="150" y="191">0%</text>
+            <text x="280" y="191">25%</text>
+            <text x="410" y="191">50%</text>
+            <text x="540" y="191">75%</text>
+            <text x="670" y="191">100%</text>
+          </g>
+        </svg>
+        <p class="fig-caption">WS-PPO reduces obstacle hits by 6.7&times; compared with DivC-PPO without a safety constraint (0.017 vs. 0.113 hits per episode) while keeping 0.39 mm median 3-D precision. Without RNM, DivC-PPO fails almost every top-mode episode (0.8%).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" id="mechanism">
+  <div class="wrap section-grid">
+    <div>
+      <h2 class="section-title">Mechanism controls</h2>
+      <p class="section-lead">Single-change controls against WS-PPO (2&times;2 RNM, seeds 42, 44, 46) isolate the clipped SGD step, cost limit sensitivity, and per-axis collision blame.</p>
+    </div>
+    <div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Variant (one change vs. WS-PPO)</th>
+              <th>s42 / s44 / s46<br>(% CF)</th>
+              <th>Collision-free<br>(%) [95% CI]</th>
+              <th>Approach<br>(%)</th>
+              <th>Hits /<br>ep</th>
+              <th>Final<br>&lambda;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-ours">
+              <td>WS-PPO (clipped SGD, <em>d</em> = 0.1, per-axis cost)</td>
+              <td>99.6 / 98.8 / 97.7</td>
+              <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
+              <td>99.5</td>
+              <td>0.017</td>
+              <td>3.91</td>
+            </tr>
+            <tr>
+              <td>Q2a: Adam &lambda; update (raw excess, SafePO)</td>
+              <td>95.3 / 96.9 / 91.8</td>
+              <td>94.7 <span class="ci">[92.8, 96.0]</span></td>
+              <td>99.2</td>
+              <td>0.055</td>
+              <td>1.41</td>
+            </tr>
+            <tr>
+              <td>Q2c: Cost limit <em>d</em> = 1.0</td>
+              <td>99.6 / 96.9 / 95.3</td>
+              <td>97.3 <span class="ci">[95.9, 98.2]</span></td>
+              <td>99.5</td>
+              <td>0.029</td>
+              <td>1.37</td>
+            </tr>
+            <tr>
+              <td>Q2c: Cost limit <em>d</em> = 0.01</td>
+              <td>99.6 / 99.6 / 94.9</td>
+              <td>98.0 <span class="ci">[96.8, 98.8]</span></td>
+              <td>99.1</td>
+              <td>0.023</td>
+              <td>4.23</td>
+            </tr>
+            <tr>
+              <td>Q2d: One scalar cost on all three axes</td>
+              <td>0.0 / 0.0 / 0.0</td>
+              <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+              <td>0.0</td>
+              <td>0.000</td>
+              <td>1.80</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mech-grid">
+        <div class="prose">
+          <h4 class="subhead">Why each mechanism matters</h4>
+          <p><strong>Clipped SGD beats Adam on rare collisions (Q2a):</strong> Replacing the clipped SGD step with the unclipped Adam update of SafePO lowers collision-free success on every seed (94.7% vs. 98.7%) and raises hits per episode 3.2&times; (0.055 vs. 0.017) because &lambda; stalls near 1.41 instead of climbing to 3.91.</p>
+          <p><strong>Low sensitivity across cost limits (Q2c):</strong> Collision-free success changes little between <em>d</em> = 0.01 (98.0%) and <em>d</em> = 0.1 (98.7%), with overlapping confidence intervals, and drops slightly at <em>d</em> = 1.0 (97.3%).</p>
+          <p><strong>Per-axis blame is required (Q2d):</strong> Applying the same contact step as a scalar cost to all three axes prevents the arm from reaching the target on every seed (0.0% success, 327.5 mm mean 3-D error).</p>
+        </div>
+
+        <div class="fig-frame">
+          <img src="static/img/fig_q2b_lambda_cost.webp" width="1801" height="1852" alt="Training curves over 5 million environment steps showing the Lagrange multiplier climbing smoothly from 0.2 to 3.91 while episode collision cost drops from over 60 to 0.39–0.50 across seeds 42, 44, and 46." loading="lazy">
+          <p class="fig-caption">Q2b training dynamics across three seeds. The clipped SGD update raises &lambda; smoothly from 0.2 to 3.86&ndash;3.98 as episode cost falls from 62&ndash;64 contact steps to 0.39&ndash;0.50.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" id="robustness">
+  <div class="wrap section-grid">
+    <div>
+      <h2 class="section-title">Robustness and limits</h2>
+      <p class="section-lead">Zero-shot perturbations on obstacle density, front-post position, RNM depth noise, and depth holes without retraining (WS-PPO, 3 seeds &times; 256 episodes).</p>
+    </div>
+    <div class="robust-stack">
+      <div class="fig-frame">
+        <img src="static/img/fig_q3_robustness.webp" width="2400" height="771" alt="Four-panel robustness plot showing WS-PPO collision-free success across denser side/rear posts, shifted front posts, uniform RNM depth noise, and blanked depth holes." loading="lazy">
+        <p class="fig-caption">WS-PPO holds 98.3&ndash;98.8% collision-free success under denser side/rear posts (up to 7 posts at 1 cm gripper clearance, T4) and 98.6&ndash;99.5% under up to &plusmn;10 mm uniform depth noise on the RNM input. Performance drops when front posts move +3 cm closer to the target (78.6%) or when 25% of RNM depth points are blanked (89.1%).</p>
+      </div>
+
+      <div class="robust-bottom">
+        <div class="fig-frame">
+          <img src="static/img/fig_q3_trajectory.webp" width="1801" height="1338" alt="End-effector height profile relative to target showing peak height remaining near 57 cm across front-post shifts of -3 cm, nominal, and +3 cm." loading="lazy">
+          <p class="fig-caption">Trajectory trace over 384 bottom-mode episodes per shift. The end-effector peak shifts slightly toward the front posts but stays near 57 cm height, shrinking median fingertip clearance above the post top from 3.3 cm (nominal) to 2.5 cm (+3 cm shift).</p>
+        </div>
+
+        <div class="prose">
+          <h4 class="subhead">Tested boundaries and honest limitations</h4>
+          <ul class="limits-list">
+            <li><strong>Simulation only:</strong> All evaluations run in Isaac Sim with a fixed target height; hardware transfer and real depth sensor artifacts remain future work.</li>
+            <li><strong>RNM noise scope:</strong> Uniform depth noise (&plusmn;1 to &plusmn;10 mm) perturbs only the RNM input while YOLO target depth stays clean, isolating obstacle-avoidance sensitivity rather than full real-camera robustness.</li>
+            <li><strong>Front-post geometry shift:</strong> Moving front posts +3 cm closer to the target reduces collision-free success to 78.6% as fingertip clearance drops and episodes passing below the post top rise from 0.8% to 8.3%.</li>
+            <li><strong>Depth blind spots:</strong> Blanking 25% of RNM map points lowers collision-free success to 89.1% and raises hits per episode from 0.017 to 0.840.</li>
+            <li><strong>Constraint satisfaction during training:</strong> Final training cost (0.39&ndash;0.50 contact steps/ep) remains above <em>d</em> = 0.1 as &lambda; is still rising at 5M steps; deterministic deployment reaches 0.017 hits/ep.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" id="bibtex">
+  <div class="wrap section-grid">
+    <div>
+      <h2 class="section-title">BibTeX</h2>
+      <p class="section-lead">Citation placeholder until venue publication details are finalized.</p>
+    </div>
+    <div class="bib-wrap">
+      <pre><code id="bib-code">@inproceedings{putra2026wsppo,
+  title  = {WS-PPO: Safe RL for Millimeter Arm Positioning with an Eye-in-Hand Depth Camera},
+  author = {Putra, Aditya Nugraha and Nguyen, Van-Linh},
+  year   = {2026},
+  note   = {In preparation}
+}</code></pre>
+      <button class="btn bib-copy" type="button" id="copy-bib">Copy BibTeX</button>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Aditya Nugraha Putra &amp; Van-Linh Nguyen &mdash; National Chung Cheng University</span>
+    <span>Contact: <a href="mailto:g14461007@ccu.edu.tw">g14461007@ccu.edu.tw</a>, <a href="mailto:nvlinh@cs.ccu.edu.tw">nvlinh@cs.ccu.edu.tw</a></span>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>
