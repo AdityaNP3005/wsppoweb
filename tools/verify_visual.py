@@ -66,7 +66,7 @@ def main() -> None:
             if width == 1280:
                 page.click('button[data-mode="top"]')
                 page.wait_for_timeout(300)
-                top_mid = page.text_content("#name-mid")
+                top_mid = page.text_content("#bot-title")
                 page.screenshot(path=str(OUT / f"topmode-{width}.png"))
 
                 page.locator("#method").scroll_into_view_if_needed()

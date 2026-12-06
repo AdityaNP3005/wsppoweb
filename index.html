@@ -62,38 +62,65 @@
       </div>
     </div>
 
-    <div class="theatre-grid">
-      <div class="video-panel is-primary">
-        <div class="panel-head">
-          <span class="panel-name" id="name-left">WS-PPO (ours)</span>
-          <span class="panel-tag tag-safe" id="tag-left">0 hits (98.7% CF)</span>
+    <div class="compare-stack">
+      <div class="policy-row is-primary">
+        <div class="row-head">
+          <div class="row-title-wrap">
+            <span class="row-title" id="top-title">WS-PPO (ours)</span>
+            <span class="row-sub" id="top-sub">Clears the tall front posts and holds inside the 1 mm target box.</span>
+          </div>
+          <span class="panel-tag tag-safe" id="top-tag">0 hits (98.7% CF overall)</span>
         </div>
-        <div class="video-frame">
-          <video id="vid-left" src="static/video/bottom_wsppo_close.webm" poster="static/img/bottom_wsppo_close_poster.webp" muted playsinline preload="metadata" aria-label="WS-PPO navigating obstacles to the target cylinder"></video>
+        <div class="theatre-grid">
+          <div class="view-tile">
+            <span class="view-label">Wide view</span>
+            <div class="video-frame">
+              <video id="vid-ws-wide" src="static/video/bottom_wsppo_wide.webm" poster="static/img/bottom_wsppo_wide_poster.webp" muted playsinline preload="metadata" aria-label="WS-PPO wide workspace view"></video>
+            </div>
+          </div>
+          <div class="view-tile">
+            <span class="view-label">Close-up view</span>
+            <div class="video-frame">
+              <video id="vid-ws-close" src="static/video/bottom_wsppo_close.webm" poster="static/img/bottom_wsppo_close_poster.webp" muted playsinline preload="metadata" aria-label="WS-PPO close-up view"></video>
+            </div>
+          </div>
+          <div class="view-tile">
+            <span class="view-label">Eye-in-hand view</span>
+            <div class="video-frame is-square">
+              <video id="vid-ws-wrist" src="static/video/bottom_wsppo_wrist.webm" poster="static/img/bottom_wsppo_wrist_poster.webp" muted playsinline preload="metadata" aria-label="WS-PPO eye-in-hand camera with YOLO11n and gripper mask"></video>
+            </div>
+          </div>
         </div>
-        <div class="panel-foot" id="foot-left">Clears the front posts and holds inside the 1 mm target box.</div>
       </div>
 
-      <div class="video-panel">
-        <div class="panel-head">
-          <span class="panel-name" id="name-mid">DivC-PPO (no safety)</span>
-          <span class="panel-tag tag-warn" id="tag-mid">1 hit (89.6% CF)</span>
+      <div class="policy-row">
+        <div class="row-head">
+          <div class="row-title-wrap">
+            <span class="row-title" id="bot-title">DivC-PPO (no safety constraint)</span>
+            <span class="row-sub" id="bot-sub">Same 2&times;2 RNM observation and fixed contact penalty (&minus;30), without Lagrangian control.</span>
+          </div>
+          <span class="panel-tag tag-warn" id="bot-tag">1 hit (89.6% CF overall)</span>
         </div>
-        <div class="video-frame">
-          <video id="vid-mid" src="static/video/bottom_divcrnm_close.webm" poster="static/img/bottom_divcrnm_close_poster.webp" muted playsinline preload="metadata" aria-label="Baseline policy on the exact same episode"></video>
+        <div class="theatre-grid">
+          <div class="view-tile">
+            <span class="view-label">Wide view</span>
+            <div class="video-frame">
+              <video id="vid-base-wide" src="static/video/bottom_divcrnm_wide.webm" poster="static/img/bottom_divcrnm_wide_poster.webp" muted playsinline preload="metadata" aria-label="DivC-PPO without safety constraint wide workspace view"></video>
+            </div>
+          </div>
+          <div class="view-tile">
+            <span class="view-label">Close-up view</span>
+            <div class="video-frame">
+              <video id="vid-base-close" src="static/video/bottom_divcrnm_close.webm" poster="static/img/bottom_divcrnm_close_poster.webp" muted playsinline preload="metadata" aria-label="DivC-PPO without safety constraint close-up view"></video>
+            </div>
+          </div>
+          <div class="view-tile">
+            <span class="view-label">Eye-in-hand view</span>
+            <div class="video-frame is-square">
+              <video id="vid-base-wrist" src="static/video/bottom_divcrnm_wrist.webm" poster="static/img/bottom_divcrnm_wrist_poster.webp" muted playsinline preload="metadata" aria-label="DivC-PPO without safety constraint eye-in-hand camera"></video>
+            </div>
+          </div>
         </div>
-        <div class="panel-foot" id="foot-mid">Same 2&times;2 RNM observation and fixed contact penalty (&minus;30), without Lagrangian control.</div>
-      </div>
-
-      <div class="video-panel">
-        <div class="panel-head">
-          <span class="panel-name" id="name-wrist">Eye-in-hand view</span>
-          <span class="panel-tag tag-neutral" id="tag-wrist">YOLO11n</span>
-        </div>
-        <div class="video-frame is-square">
-          <video id="vid-wrist" src="static/video/bottom_wsppo_wrist.webm" poster="static/img/bottom_wsppo_wrist_poster.webp" muted playsinline preload="metadata" aria-label="Eye-in-hand RGB-D camera feed with YOLO11n detection and gripper mask"></video>
-        </div>
-        <div class="panel-foot" id="foot-wrist">640&times;640 RGB with depth-rendered gripper exclusion mask.</div>
       </div>
     </div>
 
@@ -103,31 +130,7 @@
       <span id="time-max">4.63 s</span>
     </div>
 
-    <p class="theatre-caption" id="theatre-caption">Bottom mode (Episode 3, seed 42): two tall front posts (40&ndash;45 cm) stand behind the enclosure opening. WS-PPO arches cleanly over both posts to align with the orange cylinder (0 hits). With the same RNM observation but no Lagrangian safety constraint, DivC-PPO reaches the target but clips an obstacle (1 hit).</p>
-
-    <div class="wide-strip">
-      <div class="video-panel">
-        <div class="panel-head">
-          <span class="panel-name" id="name-wide">Full workspace view (WS-PPO, bottom mode)</span>
-          <span class="panel-tag tag-safe" id="tag-wide">High approach</span>
-        </div>
-        <div class="video-frame">
-          <video id="vid-wide" src="static/video/bottom_wsppo_wide.webm" poster="static/img/bottom_wsppo_wide_poster.webp" muted playsinline preload="metadata" aria-label="Wide workspace view showing the UR10e arm entering the enclosure"></video>
-        </div>
-        <div class="panel-foot" id="foot-wide">Arm starts outside the enclosure and passes above the front posts.</div>
-      </div>
-
-      <div class="video-panel">
-        <div class="panel-head">
-          <span class="panel-name">Scalar collision cost control (Q2d)</span>
-          <span class="panel-tag tag-warn">0.0% success (stalls)</span>
-        </div>
-        <div class="video-frame">
-          <video class="auto-vis" src="static/video/q2d_scalar_wide.webm" poster="static/img/q2d_scalar_wide_poster.webp" muted loop playsinline preload="none" aria-label="Scalar collision cost variant stalling outside the enclosure"></video>
-        </div>
-        <div class="panel-foot">Charging every contact step to all three axes stalls the arm ~327.5 mm from the target.</div>
-      </div>
-    </div>
+    <p class="theatre-caption" id="theatre-caption">Bottom mode (Episode 3, seed 42): two tall front posts (40&ndash;45 cm) stand behind the enclosure opening. All six views are synchronized on the same episode: WS-PPO (top row) clears both posts with 0 hits, while DivC-PPO with the same 2&times;2 RNM observation and no Lagrangian constraint (bottom row) clips an obstacle (1 hit).</p>
   </div>
 </section>
 
@@ -471,6 +474,16 @@
           <p><strong>Clipped SGD beats Adam on rare collisions (Q2a):</strong> Replacing the clipped SGD step with the unclipped Adam update of SafePO lowers collision-free success on every seed (94.7% vs. 98.7%) and raises hits per episode 3.2&times; (0.055 vs. 0.017) because &lambda; stalls near 1.41 instead of climbing to 3.91.</p>
           <p><strong>Low sensitivity across cost limits (Q2c):</strong> Collision-free success changes little between <em>d</em> = 0.01 (98.0%) and <em>d</em> = 0.1 (98.7%), with overlapping confidence intervals, and drops slightly at <em>d</em> = 1.0 (97.3%).</p>
           <p><strong>Per-axis blame is required (Q2d):</strong> Applying the same contact step as a scalar cost to all three axes prevents the arm from reaching the target on every seed (0.0% success, 327.5 mm mean 3-D error).</p>
+          <div class="video-panel mech-clip">
+            <div class="panel-head">
+              <span class="panel-name">Q2d scalar collision cost (Episode 3, seed 42)</span>
+              <span class="panel-tag tag-warn">0.0% success</span>
+            </div>
+            <div class="video-frame">
+              <video class="auto-vis" src="static/video/q2d_scalar_wide.webm" poster="static/img/q2d_scalar_wide_poster.webp" muted loop playsinline preload="none" aria-label="Scalar collision cost variant stalling outside the enclosure"></video>
+            </div>
+            <div class="panel-foot">With every contact blamed on X, Y, and Z alike, the arm stops outside the enclosure instead of entering.</div>
+          </div>
         </div>
 
         <div class="fig-frame">

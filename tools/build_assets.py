@@ -23,15 +23,19 @@ FIGS_SRC = PLAY / "paper_figures"
 # Clip definitions: (out_name, run_dir, view_prefix, ep_index_0based, start_off, end_off, target_size, poster_off)
 CLIPS = [
     # Bottom mode (Episode 3, seed 42): two tall front posts -> arm arches over them
-    ("bottom_wsppo_close",   "Q1_ws-ppo_2x2_seed42",       "scene_close", 2, 0, 115, (720, 405), 55),
-    ("bottom_divcrnm_close", "Q1_divc-rnm_2x2_seed42",     "scene_close", 2, 0, 115, (720, 405), 55),
     ("bottom_wsppo_wide",    "Q1_ws-ppo_2x2_seed42",       "scene_wide",  2, 0, 115, (720, 405), 55),
+    ("bottom_wsppo_close",   "Q1_ws-ppo_2x2_seed42",       "scene_close", 2, 0, 115, (720, 405), 55),
     ("bottom_wsppo_wrist",   "Q1_ws-ppo_2x2_seed42",       "camera_det",  2, 0, 115, (480, 480), 45),
+    ("bottom_divcrnm_wide",  "Q1_divc-rnm_2x2_seed42",     "scene_wide",  2, 0, 115, (720, 405), 55),
+    ("bottom_divcrnm_close", "Q1_divc-rnm_2x2_seed42",     "scene_close", 2, 0, 115, (720, 405), 55),
+    ("bottom_divcrnm_wrist", "Q1_divc-rnm_2x2_seed42",     "camera_det",  2, 0, 115, (480, 480), 45),
     # Top mode (Episode 2, seed 42): hanging overhead posts -> arm enters low under them
-    ("top_wsppo_close",      "Q1_ws-ppo_2x2_seed42",       "scene_close", 1, 0, 115, (720, 405), 55),
-    ("top_divcrnm_close",    "Q1_divc-rnm_2x2_seed42",     "scene_close", 1, 0, 115, (720, 405), 55),
     ("top_wsppo_wide",       "Q1_ws-ppo_2x2_seed42",       "scene_wide",  1, 0, 115, (720, 405), 55),
+    ("top_wsppo_close",      "Q1_ws-ppo_2x2_seed42",       "scene_close", 1, 0, 115, (720, 405), 55),
     ("top_wsppo_wrist",      "Q1_ws-ppo_2x2_seed42",       "camera_det",  1, 0, 115, (480, 480), 45),
+    ("top_divcrnm_wide",     "Q1_divc-rnm_2x2_seed42",     "scene_wide",  1, 0, 115, (720, 405), 55),
+    ("top_divcrnm_close",    "Q1_divc-rnm_2x2_seed42",     "scene_close", 1, 0, 115, (720, 405), 55),
+    ("top_divcrnm_wrist",    "Q1_divc-rnm_2x2_seed42",     "camera_det",  1, 0, 115, (480, 480), 45),
     # Mechanism control: Q2d scalar cost freezes outside the enclosure (same Episode 3)
     ("q2d_scalar_wide",      "Q2d_ws-ppo_scalar_2x2_seed42", "scene_wide", 2, 0, 115, (720, 405), 60),
 ]

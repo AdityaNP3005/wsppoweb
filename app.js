@@ -1,85 +1,58 @@
 (() => {
-  /* ── Synchronized Hero Rollout Theatre ── */
+  /* ── Synchronized 2x3 Hero Rollout Theatre (Wide | Close-up | Eye-in-hand) ── */
   const MODES = {
     bottom: {
       caption:
-        "Bottom mode (Episode 3, seed 42): two tall front posts (40–45 cm) stand behind the enclosure opening. WS-PPO arches cleanly over both posts to align with the orange cylinder (0 hits). With the same RNM observation but no Lagrangian safety constraint, DivC-PPO reaches the target but clips an obstacle (1 hit).",
-      left: {
-        name: "WS-PPO (ours)",
-        tag: "0 hits (98.7% CF)",
-        tagClass: "tag-safe",
-        src: "static/video/bottom_wsppo_close.webm",
-        poster: "static/img/bottom_wsppo_close_poster.webp",
-        foot: "Clears the front posts and holds inside the 1 mm target box.",
+        "Bottom mode (Episode 3, seed 42): two tall front posts (40–45 cm) stand behind the enclosure opening. All six views are synchronized on the same episode: WS-PPO (top row) clears both posts with 0 hits, while DivC-PPO with the same 2×2 RNM observation and no Lagrangian constraint (bottom row) clips an obstacle (1 hit).",
+      top: {
+        title: "WS-PPO (ours)",
+        sub: "Clears the tall front posts and holds inside the 1 mm target box.",
+        tag: "0 hits (98.7% CF overall)",
+        wide: "bottom_wsppo_wide",
+        close: "bottom_wsppo_close",
+        wrist: "bottom_wsppo_wrist",
       },
-      mid: {
-        name: "DivC-PPO (no safety)",
-        tag: "1 hit (89.6% CF)",
-        tagClass: "tag-warn",
-        src: "static/video/bottom_divcrnm_close.webm",
-        poster: "static/img/bottom_divcrnm_close_poster.webp",
-        foot: "Same 2×2 RNM observation and fixed contact penalty (−30), without Lagrangian control.",
-      },
-      wrist: {
-        name: "Eye-in-hand view",
-        tag: "YOLO11n",
-        tagClass: "tag-neutral",
-        src: "static/video/bottom_wsppo_wrist.webm",
-        poster: "static/img/bottom_wsppo_wrist_poster.webp",
-        foot: "640×640 RGB with depth-rendered gripper exclusion mask.",
-      },
-      wide: {
-        name: "Full workspace view (WS-PPO, bottom mode)",
-        tag: "High approach",
-        tagClass: "tag-safe",
-        src: "static/video/bottom_wsppo_wide.webm",
-        poster: "static/img/bottom_wsppo_wide_poster.webp",
-        foot: "Arm starts outside the enclosure and passes above the front posts.",
+      bot: {
+        title: "DivC-PPO (no safety constraint)",
+        sub: "Same 2×2 RNM observation and fixed contact penalty (−30), without Lagrangian control.",
+        tag: "1 hit (89.6% CF overall)",
+        wide: "bottom_divcrnm_wide",
+        close: "bottom_divcrnm_close",
+        wrist: "bottom_divcrnm_wrist",
       },
     },
     top: {
       caption:
-        "Top mode (Episode 2, seed 42): front posts are removed and hanging overhead posts block a high approach. Both policies share the same 2×2 RNM observation; WS-PPO enters low beneath the overhead posts (100.0% collision-free in top mode), while DivC-PPO without a safety constraint reaches 96.0% in top mode.",
-      left: {
-        name: "WS-PPO (ours)",
+        "Top mode (Episode 2, seed 42): front posts are removed and hanging overhead posts block a high approach. All six views are synchronized on the same episode: both methods use the 2×2 RNM to enter low beneath the overhead posts, with WS-PPO reaching 100.0% collision-free success in top mode compared with 96.0% without a safety constraint.",
+      top: {
+        title: "WS-PPO (ours)",
+        sub: "Enters low beneath the hanging overhead posts and aligns to the target.",
         tag: "100.0% CF (top mode)",
-        tagClass: "tag-safe",
-        src: "static/video/top_wsppo_close.webm",
-        poster: "static/img/top_wsppo_close_poster.webp",
-        foot: "Enters low beneath the overhead posts and aligns to the target.",
+        wide: "top_wsppo_wide",
+        close: "top_wsppo_close",
+        wrist: "top_wsppo_wrist",
       },
-      mid: {
-        name: "DivC-PPO (no safety)",
+      bot: {
+        title: "DivC-PPO (no safety constraint)",
+        sub: "Same 2×2 RNM observation and fixed contact penalty (−30), without Lagrangian control.",
         tag: "96.0% CF (top mode)",
-        tagClass: "tag-warn",
-        src: "static/video/top_divcrnm_close.webm",
-        poster: "static/img/top_divcrnm_close_poster.webp",
-        foot: "Same 2×2 RNM observation and fixed contact penalty (−30), without Lagrangian control.",
-      },
-      wrist: {
-        name: "Eye-in-hand view",
-        tag: "Clear front",
-        tagClass: "tag-neutral",
-        src: "static/video/top_wsppo_wrist.webm",
-        poster: "static/img/top_wsppo_wrist_poster.webp",
-        foot: "Clear lower foreground signals top mode to the policy.",
-      },
-      wide: {
-        name: "Full workspace view (WS-PPO, top mode)",
-        tag: "Low approach",
-        tagClass: "tag-safe",
-        src: "static/video/top_wsppo_wide.webm",
-        poster: "static/img/top_wsppo_wide_poster.webp",
-        foot: "Hanging overhead posts remain visible above the arm throughout entry.",
+        wide: "top_divcrnm_wide",
+        close: "top_divcrnm_close",
+        wrist: "top_divcrnm_wrist",
       },
     },
   };
 
-  const vLeft = document.getElementById("vid-left");
-  const vMid = document.getElementById("vid-mid");
-  const vWrist = document.getElementById("vid-wrist");
-  const vWide = document.getElementById("vid-wide");
-  const syncVids = [vLeft, vMid, vWrist, vWide];
+  const vids = {
+    wsWide: document.getElementById("vid-ws-wide"),
+    wsClose: document.getElementById("vid-ws-close"),
+    wsWrist: document.getElementById("vid-ws-wrist"),
+    baseWide: document.getElementById("vid-base-wide"),
+    baseClose: document.getElementById("vid-base-close"),
+    baseWrist: document.getElementById("vid-base-wrist"),
+  };
+  const syncVids = Object.values(vids);
+  const lead = vids.wsClose;
 
   const scrub = document.getElementById("timeline-scrub");
   const timeNow = document.getElementById("time-now");
@@ -93,43 +66,31 @@
   let playing = false;
   let rafId = null;
 
-  function applyPanel(prefix, info) {
-    const vid = document.getElementById(`vid-${prefix}`);
-    const nameEl = document.getElementById(`name-${prefix}`);
-    const tagEl = document.getElementById(`tag-${prefix}`);
-    const footEl = document.getElementById(`foot-${prefix}`);
-    if (nameEl) nameEl.textContent = info.name;
-    if (tagEl) {
-      tagEl.textContent = info.tag;
-      tagEl.className = `panel-tag ${info.tagClass}`;
-    }
-    if (footEl) footEl.textContent = info.foot;
-    if (vid) {
-      vid.pause();
-      vid.poster = info.poster;
-      vid.src = info.src;
-      vid.playbackRate = rate;
-      vid.load();
-    }
+  function loadClip(vid, stem) {
+    vid.pause();
+    vid.poster = `static/img/${stem}_poster.webp`;
+    vid.src = `static/video/${stem}.webm`;
+    vid.playbackRate = rate;
+    vid.load();
   }
 
   function updateClock() {
-    const dur = Number.isFinite(vLeft.duration) && vLeft.duration > 0 ? vLeft.duration : 4.63;
-    const cur = vLeft.currentTime || 0;
+    const dur = Number.isFinite(lead.duration) && lead.duration > 0 ? lead.duration : 4.63;
+    const cur = lead.currentTime || 0;
     timeNow.textContent = `${cur.toFixed(2)} s`;
     timeMax.textContent = `${dur.toFixed(2)} s`;
     scrub.value = String(Math.min(1000, Math.round((cur / dur) * 1000)));
   }
 
   function tick() {
-    const t = vLeft.currentTime;
-    for (let i = 1; i < syncVids.length; i++) {
-      if (Math.abs(syncVids[i].currentTime - t) > 0.08) {
-        syncVids[i].currentTime = t;
+    const t = lead.currentTime;
+    for (const v of syncVids) {
+      if (v !== lead && Math.abs(v.currentTime - t) > 0.08) {
+        v.currentTime = t;
       }
     }
     updateClock();
-    if (playing && !vLeft.paused) {
+    if (playing && !lead.paused) {
       rafId = requestAnimationFrame(tick);
     }
   }
@@ -163,18 +124,27 @@
       b.setAttribute("aria-pressed", String(active));
     });
     document.getElementById("theatre-caption").textContent = m.caption;
-    applyPanel("left", m.left);
-    applyPanel("mid", m.mid);
-    applyPanel("wrist", m.wrist);
-    applyPanel("wide", m.wide);
+    document.getElementById("top-title").textContent = m.top.title;
+    document.getElementById("top-sub").textContent = m.top.sub;
+    document.getElementById("top-tag").textContent = m.top.tag;
+    document.getElementById("bot-title").textContent = m.bot.title;
+    document.getElementById("bot-sub").textContent = m.bot.sub;
+    document.getElementById("bot-tag").textContent = m.bot.tag;
+
+    loadClip(vids.wsWide, m.top.wide);
+    loadClip(vids.wsClose, m.top.close);
+    loadClip(vids.wsWrist, m.top.wrist);
+    loadClip(vids.baseWide, m.bot.wide);
+    loadClip(vids.baseClose, m.bot.close);
+    loadClip(vids.baseWrist, m.bot.wrist);
     updateClock();
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       playAll(true);
     }
   }
 
-  vLeft.addEventListener("loadedmetadata", updateClock);
-  vLeft.addEventListener("ended", () => {
+  lead.addEventListener("loadedmetadata", updateClock);
+  lead.addEventListener("ended", () => {
     if (!playing) return;
     setTimeout(() => {
       if (playing) playAll(true);
@@ -194,13 +164,12 @@
   });
 
   scrub.addEventListener("input", () => {
-    const dur = Number.isFinite(vLeft.duration) && vLeft.duration > 0 ? vLeft.duration : 4.63;
+    const dur = Number.isFinite(lead.duration) && lead.duration > 0 ? lead.duration : 4.63;
     const t = (Number(scrub.value) / 1000) * dur;
     syncVids.forEach((v) => (v.currentTime = t));
     updateClock();
   });
 
-  // Start playback when theatre enters viewport
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduceMotion && "IntersectionObserver" in window) {
     const io = new IntersectionObserver(
@@ -210,12 +179,11 @@
           io.disconnect();
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.15 }
     );
     io.observe(document.getElementById("theatre"));
   }
 
-  // Auto-play mechanism comparison videos only while visible
   const mechVids = document.querySelectorAll("video.auto-vis");
   if (!reduceMotion && "IntersectionObserver" in window) {
     const vio = new IntersectionObserver(
@@ -231,8 +199,8 @@
   }
 
   /* ── Interactive 2x2 Region Nearness Map (RNM) Explorer ── */
-  const dReach = 0.21; // fingertip reach from gripper base (m)
-  const lScale = 0.20; // exponential decay scale (m)
+  const dReach = 0.21;
+  const lScale = 0.20;
   const rnmSliders = [
     document.getElementById("rnm-d0"),
     document.getElementById("rnm-d1"),
@@ -257,7 +225,6 @@
       if (cellVal) cellVal.textContent = q.toFixed(2);
       if (vecVal) vecVal.textContent = q.toFixed(2);
       if (cell) {
-        // Interpolate tint: low nearness = cool cobalt translucent, high nearness = safety orange alert
         const alpha = (0.14 + 0.42 * q).toFixed(2);
         cell.style.backgroundColor =
           q >= 0.65
