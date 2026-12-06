@@ -654,7 +654,7 @@ input:focus-visible {
   color: var(--accent);
 }
 
-/* Per-axis blame & update SVG diagram */
+/* Per-axis collision cost & update SVG diagram */
 .method-svg {
   display: block;
   width: 100%;

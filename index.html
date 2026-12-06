@@ -121,7 +121,7 @@
   <div class="wrap section-grid">
     <div>
       <h2 class="section-title">Method</h2>
-      <p class="section-lead">Three components built on per-axis Cartesian policy optimization: a 2&times;2 Region Nearness Map, per-axis collision blame, and a clipped SGD multiplier update.</p>
+      <p class="section-lead">Three components built on per-axis Cartesian policy optimization: a 2&times;2 Region Nearness Map, per-axis collision costs, and a clipped SGD multiplier update.</p>
     </div>
     <div>
       <div class="prose">
@@ -216,7 +216,7 @@
           <text x="466" y="68" text-anchor="middle" font-size="11" fill="#0f5e9c"><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">r,x</tspan><tspan dy="-3">, </tspan><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">r,y</tspan><tspan dy="-3">, </tspan><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">r,z</tspan><tspan dy="-3"> (std.)</tspan></text>
 
           <rect x="374" y="102" width="184" height="58" rx="6" fill="#fdf0ea" stroke="#d9531e"/>
-          <text x="466" y="124" text-anchor="middle" font-size="11.5" font-weight="600" fill="#161c24">Per-Axis Cost GAE (Blame)</text>
+          <text x="466" y="124" text-anchor="middle" font-size="11.5" font-weight="600" fill="#161c24">Per-Axis Cost GAE</text>
           <text x="466" y="143" text-anchor="middle" font-size="11" fill="#d9531e"><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">c,x</tspan><tspan dy="-3">, </tspan><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">c,y</tspan><tspan dy="-3">, </tspan><tspan font-style="italic">A</tspan><tspan dy="3" font-size="8.5">c,z</tspan><tspan dy="-3"> (centered)</tspan></text>
 
           <rect x="374" y="172" width="184" height="38" rx="6" fill="#f1f4f8" stroke="#c4d0de"/>
@@ -243,8 +243,8 @@
 
         <div class="two-col-eq">
           <div class="eq-card">
-            <h4>Per-axis collision blame</h4>
-            <p>Contact is moved out of the reward into a cost stream <em>c<sub>t,i</sub></em> &isin; {0, 1}. An axis is blamed when the open-gripper box leaves the enclosure's safe corridor along that axis; when no corridor bound is violated (such as arm-link or post contact), every axis carrying at least 50% of the peak contact force component is blamed.</p>
+            <h4>Per-axis collision cost</h4>
+            <p>Contact is moved out of the reward into a per-axis cost stream <em>c<sub>t,i</sub></em> &isin; {0, 1}. An axis is responsible when the gripper box leaves the enclosure's safe range along that axis. If no axis is violated (such as arm-link, clutter, or post contact), the axis with the dominant contact force is responsible.</p>
             <div class="math-line"><em>&Acirc;<sub>t,i</sub></em> = ( std(<em>A<sub>t,i</sub><sup>r</sup></em>) &minus; &lambda; (<em>A<sub>t,i</sub><sup>c</sup></em> &minus; mean(<em>A<sub>t,i</sub><sup>c</sup></em>)) ) / (1 + &lambda;)</div>
           </div>
 
@@ -384,7 +384,7 @@
 
       <div class="mech-item">
         <h3>Multiplier update rule: clipped SGD vs. SafePO default Adam</h3>
-        <p class="mech-desc">To isolate the multiplier optimizer, we keep all other WS-PPO settings identical (&lambda;<sub>0</sub> = 0.2, per-rollout <em>J<sub>c</sub></em>, <em>d</em> = 0.1, learning rate 0.035, per-axis collision blame, and PPO hyperparameters) and replace only the clipped SGD step with the default Adam update of SafePO. Clipped SGD outperforms SafePO default Adam on every seed (98.7% vs. 94.7% collision-free success) and lowers hits per episode by 3.2&times; (0.017 vs. 0.055).</p>
+        <p class="mech-desc">To isolate the multiplier optimizer, we keep all other WS-PPO settings identical (&lambda;<sub>0</sub> = 0.2, per-rollout <em>J<sub>c</sub></em>, <em>d</em> = 0.1, learning rate 0.035, per-axis collision cost, and PPO hyperparameters) and replace only the clipped SGD step with the default Adam update of SafePO. Clipped SGD outperforms SafePO default Adam on every seed (98.7% vs. 94.7% collision-free success) and lowers hits per episode by 3.2&times; (0.017 vs. 0.055).</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -477,8 +477,8 @@
       </div>
 
       <div class="mech-item">
-        <h3>Per-axis collision blame vs. scalar collision cost</h3>
-        <p class="mech-desc">Charging every contact step as a scalar cost to all three Cartesian axes prevents the arm from reaching the target on every seed (0.0% approach success, 327.5 mm mean 3-D error). Per-axis blame keeps safe motion along uninvolved axes unpenalized.</p>
+        <h3>Per-axis collision cost vs. scalar collision cost</h3>
+        <p class="mech-desc">Charging every contact step as a scalar cost to all three Cartesian axes prevents the arm from reaching the target on every seed (0.0% approach success, 327.5 mm mean 3-D error). Charging only the responsible axes keeps motion along uninvolved axes unpenalized.</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -493,7 +493,7 @@
             </thead>
             <tbody>
               <tr class="row-ours">
-                <td>Per-axis blame (WS-PPO)</td>
+                <td>Per-axis collision cost (WS-PPO)</td>
                 <td>99.6 / 98.8 / 97.7</td>
                 <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
                 <td>99.5</td>
@@ -521,7 +521,7 @@
             <div class="video-frame">
               <video class="auto-vis" src="static/video/q2d_scalar_wide.webm" poster="static/img/q2d_scalar_wide_poster.webp" muted loop playsinline preload="none" aria-label="Scalar collision cost variant stalling outside the enclosure"></video>
             </div>
-            <div class="panel-foot">With every contact blamed on X, Y, and Z alike, the arm stops outside the enclosure instead of entering.</div>
+            <div class="panel-foot">With every contact charged to X, Y, and Z alike, the arm stops outside the enclosure instead of entering.</div>
           </div>
           <div class="prose">
             <p>When a single scalar cost is copied to all three action axes, any contact along one direction simultaneously suppresses forward approach and vertical clearance. Across all three seeds, the policy learns to halt outside the enclosure rather than risk contact.</p>
