@@ -245,7 +245,7 @@
           <div class="eq-card">
             <h4>Per-axis collision cost</h4>
             <p>Contact is moved out of the reward into a per-axis cost stream <em>c<sub>t,i</sub></em> &isin; {0, 1}. An axis is responsible when the gripper box leaves the enclosure's safe range along that axis. If no axis is violated (such as arm-link, clutter, or post contact), the axis with the dominant contact force is responsible.</p>
-            <div class="math-line"><em>&Acirc;<sub>t,i</sub></em> = ( std(<em>A<sub>t,i</sub><sup>r</sup></em>) &minus; &lambda; (<em>A<sub>t,i</sub><sup>c</sup></em> &minus; mean(<em>A<sub>t,i</sub><sup>c</sup></em>)) ) / (1 + &lambda;)</div>
+            <div class="math-line"><em>&Acirc;<sub>t,i</sub></em> = ( norm(<em>A<sub>t,i</sub><sup>r</sup></em>) &minus; &lambda; (<em>A<sub>t,i</sub><sup>c</sup></em> &minus; mean(<em>A<sub>i</sub><sup>c</sup></em>)) ) / (1 + &lambda;)</div>
           </div>
 
           <div class="eq-card">
