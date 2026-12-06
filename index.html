@@ -413,7 +413,7 @@
                 <td>0.017</td>
               </tr>
               <tr>
-                <td>No safety constraint</td>
+                <td>&minus; Safety constraint</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">Fixed &minus;30</td>
@@ -424,7 +424,7 @@
                 <td>0.113</td>
               </tr>
               <tr>
-                <td>No RNM</td>
+                <td>&minus; 2&times;2 RNM</td>
                 <td class="col-center ablation-diff">&mdash;</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center">Per-axis</td>
@@ -432,18 +432,7 @@
                 <td colspan="4" class="ablation-pending">Retraining in progress (seeds 42, 44, 46)</td>
               </tr>
               <tr>
-                <td>No RNM &amp; no safety</td>
-                <td class="col-center ablation-diff">&mdash;</td>
-                <td class="col-center ablation-yes">&check;</td>
-                <td class="col-center ablation-diff">Fixed &minus;30</td>
-                <td class="col-center ablation-diff ablation-sep">&mdash;</td>
-                <td>19.1 / 1.6 / 31.2</td>
-                <td>17.3 <span class="ci">[14.8, 20.2]</span></td>
-                <td>23.8</td>
-                <td>3.380</td>
-              </tr>
-              <tr>
-                <td>Scalar collision cost</td>
+                <td>&minus; Per-axis collision cost</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">Scalar</td>
@@ -454,7 +443,7 @@
                 <td>0.000</td>
               </tr>
               <tr>
-                <td>No per-axis credit</td>
+                <td>&minus; Per-axis credit</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">&mdash;</td>
                 <td class="col-center ablation-diff">Scalar</td>
@@ -463,6 +452,20 @@
                 <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
                 <td>0.0</td>
                 <td>0.029</td>
+              </tr>
+              <tr>
+                <td>&minus; RNM &amp; safety constraint</td>
+                <td class="col-center ablation-diff">&mdash;</td>
+                <td class="col-center ablation-yes">&check;</td>
+                <td class="col-center ablation-diff">Fixed &minus;30</td>
+                <td class="col-center ablation-diff ablation-sep">&mdash;</td>
+                <td>19.1 / 1.6 / 31.2</td>
+                <td>17.3 <span class="ci">[14.8, 20.2]</span></td>
+                <td>23.8</td>
+                <td>3.380</td>
+              </tr>
+              <tr class="row-divider">
+                <td colspan="9">Design variant</td>
               </tr>
               <tr>
                 <td>Three multipliers</td>
@@ -475,7 +478,7 @@
             </tbody>
           </table>
         </div>
-        <p class="table-note">Shaded cells mark what changes relative to WS-PPO (full). "No per-axis credit" corresponds to PPO-Lag with 2&times;2 RNM (SafePO default Adam multiplier). Without RNM, standard PPO and PPO-Lag also remain at 0.0% across all three seeds (median 3-D error ~295 mm). Pending rows will be populated once deterministic 256-episode validation finishes.</p>
+        <p class="table-note">Shaded cells mark what changes relative to WS-PPO (full). "&minus; Per-axis credit" corresponds to PPO-Lag with 2&times;2 RNM (SafePO default Adam multiplier). Without RNM, standard PPO and PPO-Lag also remain at 0.0% across all three seeds (median 3-D error ~295 mm). Pending rows will be populated once deterministic 256-episode validation finishes.</p>
       </div>
 
       <div class="mech-item">
