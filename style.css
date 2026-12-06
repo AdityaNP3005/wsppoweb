@@ -778,9 +778,9 @@ input:focus-visible {
 }
 
 .ablation-diff {
-  color: var(--signal);
+  color: var(--ink);
   font-weight: 600;
-  background: var(--signal-soft);
+  background: var(--surface);
 }
 
 .ablation-sep {
