@@ -3,7 +3,7 @@
   const MODES = {
     bottom: {
       caption:
-        "Bottom mode (Episode 3, seed 42): two tall front posts (40–45 cm) stand behind the enclosure opening. All three synchronized views show WS-PPO clearing both posts with 0 hits and holding inside the 1 mm target box.",
+        "Bottom mode: two tall front posts stand behind the enclosure opening. WS-PPO clears both posts with 0 hits and holds inside the 1 mm target box.",
       title: "WS-PPO (ours)",
       sub: "Clears the tall front posts and holds inside the 1 mm target box.",
       tag: "0 hits (98.7% CF overall)",
@@ -13,7 +13,7 @@
     },
     top: {
       caption:
-        "Top mode (Episode 2, seed 42): front posts are removed and hanging overhead posts block a high approach. All three synchronized views show WS-PPO entering low beneath the overhead posts and aligning to the target with 0 hits.",
+        "Top mode: hanging overhead posts block a high approach. WS-PPO enters low beneath the overhead posts and aligns to the target with 0 hits.",
       title: "WS-PPO (ours)",
       sub: "Enters low beneath the hanging overhead posts and aligns to the target.",
       tag: "100.0% CF (top mode)",
