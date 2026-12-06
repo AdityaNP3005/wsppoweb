@@ -408,75 +408,146 @@
   <div class="wrap section-grid">
     <div>
       <h2 class="section-title">Mechanism controls</h2>
-      <p class="section-lead">Single-change controls against WS-PPO (2&times;2 RNM, seeds 42, 44, 46) isolate the clipped SGD step, cost limit sensitivity, and per-axis collision blame.</p>
+      <p class="section-lead">Each test changes one component of WS-PPO at a time (2&times;2 RNM, seeds 42, 44, 46, 256 deterministic episodes per seed) to isolate what drives collision-free accuracy.</p>
     </div>
-    <div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Variant (one change vs. WS-PPO)</th>
-              <th>s42 / s44 / s46<br>(% CF)</th>
-              <th>Collision-free<br>(%) [95% CI]</th>
-              <th>Approach<br>(%)</th>
-              <th>Hits /<br>ep</th>
-              <th>Final<br>&lambda;</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="row-ours">
-              <td>WS-PPO (clipped SGD, <em>d</em> = 0.1, per-axis cost)</td>
-              <td>99.6 / 98.8 / 97.7</td>
-              <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
-              <td>99.5</td>
-              <td>0.017</td>
-              <td>3.91</td>
-            </tr>
-            <tr>
-              <td>Q2a: Adam &lambda; update (raw excess, SafePO)</td>
-              <td>95.3 / 96.9 / 91.8</td>
-              <td>94.7 <span class="ci">[92.8, 96.0]</span></td>
-              <td>99.2</td>
-              <td>0.055</td>
-              <td>1.41</td>
-            </tr>
-            <tr>
-              <td>Q2c: Cost limit <em>d</em> = 1.0</td>
-              <td>99.6 / 96.9 / 95.3</td>
-              <td>97.3 <span class="ci">[95.9, 98.2]</span></td>
-              <td>99.5</td>
-              <td>0.029</td>
-              <td>1.37</td>
-            </tr>
-            <tr>
-              <td>Q2c: Cost limit <em>d</em> = 0.01</td>
-              <td>99.6 / 99.6 / 94.9</td>
-              <td>98.0 <span class="ci">[96.8, 98.8]</span></td>
-              <td>99.1</td>
-              <td>0.023</td>
-              <td>4.23</td>
-            </tr>
-            <tr>
-              <td>Q2d: One scalar cost on all three axes</td>
-              <td>0.0 / 0.0 / 0.0</td>
-              <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
-              <td>0.0</td>
-              <td>0.000</td>
-              <td>1.80</td>
-            </tr>
-          </tbody>
-        </table>
+    <div class="mech-stack">
+
+      <div class="mech-item">
+        <h3>Multiplier update rule: clipped SGD vs. Adam</h3>
+        <p class="mech-desc">Replacing the clipped SGD step with the unclipped Adam update of SafePO lowers collision-free success on every seed (94.7% vs. 98.7%) and raises hits per episode 3.2&times; (0.055 vs. 0.017) because &lambda; stalls near 1.41 instead of climbing to 3.91.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Multiplier update</th>
+                <th>s42 / s44 / s46<br>(% CF)</th>
+                <th>Collision-free<br>(%) [95% CI]</th>
+                <th>Approach<br>(%)</th>
+                <th>Hits /<br>ep</th>
+                <th>Final<br>&lambda;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-ours">
+                <td>WS-PPO (clipped SGD, clip [&minus;1, 1])</td>
+                <td>99.6 / 98.8 / 97.7</td>
+                <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
+                <td>99.5</td>
+                <td>0.017</td>
+                <td>3.91</td>
+              </tr>
+              <tr>
+                <td>Adam on raw cost excess (SafePO)</td>
+                <td>95.3 / 96.9 / 91.8</td>
+                <td>94.7 <span class="ci">[92.8, 96.0]</span></td>
+                <td>99.2</td>
+                <td>0.055</td>
+                <td>1.41</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="mech-grid">
-        <div class="prose">
-          <h4 class="subhead">Why each mechanism matters</h4>
-          <p><strong>Clipped SGD beats Adam on rare collisions (Q2a):</strong> Replacing the clipped SGD step with the unclipped Adam update of SafePO lowers collision-free success on every seed (94.7% vs. 98.7%) and raises hits per episode 3.2&times; (0.055 vs. 0.017) because &lambda; stalls near 1.41 instead of climbing to 3.91.</p>
-          <p><strong>Low sensitivity across cost limits (Q2c):</strong> Collision-free success changes little between <em>d</em> = 0.01 (98.0%) and <em>d</em> = 0.1 (98.7%), with overlapping confidence intervals, and drops slightly at <em>d</em> = 1.0 (97.3%).</p>
-          <p><strong>Per-axis blame is required (Q2d):</strong> Applying the same contact step as a scalar cost to all three axes prevents the arm from reaching the target on every seed (0.0% success, 327.5 mm mean 3-D error).</p>
-          <div class="video-panel mech-clip">
+      <div class="mech-item">
+        <h3>Multiplier and cost dynamics during training</h3>
+        <div class="mech-split">
+          <div class="prose">
+            <p>Across all three seeds, &lambda; starts at 0.2, crosses 1.0 around 0.85&ndash;0.88 million environment steps, and climbs steadily to 3.86&ndash;3.98 without oscillation.</p>
+            <p>Episode collision cost begins at 62&ndash;64 contact steps during early exploration and drops to 0.39&ndash;0.50 over the final 20 updates. Because cost stays slightly above the target limit <em>d</em> = 0.1, &lambda; is still rising when training ends at 5 million steps.</p>
+          </div>
+          <div class="fig-frame">
+            <img src="static/img/fig_q2b_lambda_cost.webp" width="1801" height="1852" alt="Training curves over 5 million environment steps showing the Lagrange multiplier climbing smoothly from 0.2 to 3.91 while episode collision cost drops from over 60 to 0.39–0.50 across seeds 42, 44, and 46." loading="lazy">
+            <p class="fig-caption">Lagrange multiplier &lambda; (top) and 10-update moving average episode cost (bottom) over 5 million steps across seeds 42, 44, and 46.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mech-item">
+        <h3>Sensitivity to the cost limit</h3>
+        <p class="mech-desc">Collision-free success changes little between cost limits of 0.01 (98.0%) and 0.1 (98.7%), with overlapping 95% confidence intervals, and decreases modestly at 1.0 (97.3%) with slightly wider seed spread.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Cost limit <em>d</em> (contact steps / ep)</th>
+                <th>s42 / s44 / s46<br>(% CF)</th>
+                <th>Collision-free<br>(%) [95% CI]</th>
+                <th>Approach<br>(%)</th>
+                <th>Hits /<br>ep</th>
+                <th>Final<br>&lambda;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><em>d</em> = 0.01</td>
+                <td>99.6 / 99.6 / 94.9</td>
+                <td>98.0 <span class="ci">[96.8, 98.8]</span></td>
+                <td>99.1</td>
+                <td>0.023</td>
+                <td>4.23</td>
+              </tr>
+              <tr class="row-ours">
+                <td><em>d</em> = 0.1 (WS-PPO default)</td>
+                <td>99.6 / 98.8 / 97.7</td>
+                <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
+                <td>99.5</td>
+                <td>0.017</td>
+                <td>3.91</td>
+              </tr>
+              <tr>
+                <td><em>d</em> = 1.0</td>
+                <td>99.6 / 96.9 / 95.3</td>
+                <td>97.3 <span class="ci">[95.9, 98.2]</span></td>
+                <td>99.5</td>
+                <td>0.029</td>
+                <td>1.37</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="mech-item">
+        <h3>Per-axis collision blame vs. scalar collision cost</h3>
+        <p class="mech-desc">Charging every contact step as a scalar cost to all three Cartesian axes prevents the arm from reaching the target on every seed (0.0% approach success, 327.5 mm mean 3-D error). Per-axis blame keeps safe motion along uninvolved axes unpenalized.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Collision cost assignment</th>
+                <th>s42 / s44 / s46<br>(% CF)</th>
+                <th>Collision-free<br>(%) [95% CI]</th>
+                <th>Approach<br>(%)</th>
+                <th>Hits /<br>ep</th>
+                <th>Final<br>&lambda;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-ours">
+                <td>Per-axis blame (WS-PPO)</td>
+                <td>99.6 / 98.8 / 97.7</td>
+                <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
+                <td>99.5</td>
+                <td>0.017</td>
+                <td>3.91</td>
+              </tr>
+              <tr>
+                <td>Scalar cost on all three axes</td>
+                <td>0.0 / 0.0 / 0.0</td>
+                <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+                <td>0.0</td>
+                <td>0.000</td>
+                <td>1.80</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mech-split" style="margin-top: 18px;">
+          <div class="video-panel">
             <div class="panel-head">
-              <span class="panel-name">Q2d scalar collision cost (Episode 3, seed 42)</span>
+              <span class="panel-name">Scalar collision cost rollout (Episode 3, seed 42)</span>
               <span class="panel-tag tag-warn">0.0% success</span>
             </div>
             <div class="video-frame">
@@ -484,13 +555,12 @@
             </div>
             <div class="panel-foot">With every contact blamed on X, Y, and Z alike, the arm stops outside the enclosure instead of entering.</div>
           </div>
-        </div>
-
-        <div class="fig-frame">
-          <img src="static/img/fig_q2b_lambda_cost.webp" width="1801" height="1852" alt="Training curves over 5 million environment steps showing the Lagrange multiplier climbing smoothly from 0.2 to 3.91 while episode collision cost drops from over 60 to 0.39–0.50 across seeds 42, 44, and 46." loading="lazy">
-          <p class="fig-caption">Q2b training dynamics across three seeds. The clipped SGD update raises &lambda; smoothly from 0.2 to 3.86&ndash;3.98 as episode cost falls from 62&ndash;64 contact steps to 0.39&ndash;0.50.</p>
+          <div class="prose">
+            <p>When a single scalar cost is copied to all three action axes, any contact along one direction simultaneously suppresses forward approach and vertical clearance. Across all three seeds, the policy learns to halt outside the enclosure rather than risk contact.</p>
+          </div>
         </div>
       </div>
+
     </div>
   </div>
 </section>
