@@ -757,6 +757,42 @@ input:focus-visible {
   padding: 7px 14px;
 }
 
+.data-table th.col-center,
+.data-table td.col-center {
+  text-align: center;
+}
+
+.ablation-table th,
+.ablation-table td {
+  padding: 8px 7px;
+  font-size: 0.8rem;
+}
+
+.ablation-yes {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.ablation-no {
+  color: var(--muted);
+}
+
+.ablation-diff {
+  color: var(--signal);
+  font-weight: 600;
+  background: var(--signal-soft);
+}
+
+.ablation-sep {
+  border-right: 1px solid var(--rule);
+}
+
+.ablation-pending {
+  text-align: left !important;
+  color: var(--muted);
+  font-style: italic;
+}
+
 .ci {
   color: var(--muted);
   font-weight: 400;
