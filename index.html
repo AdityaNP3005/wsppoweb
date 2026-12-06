@@ -92,36 +92,6 @@
           </div>
         </div>
       </div>
-
-      <div class="policy-row">
-        <div class="row-head">
-          <div class="row-title-wrap">
-            <span class="row-title" id="bot-title">DivC-PPO (no safety constraint)</span>
-            <span class="row-sub" id="bot-sub">Same 2&times;2 RNM observation and fixed contact penalty (&minus;30), without Lagrangian control.</span>
-          </div>
-          <span class="panel-tag tag-warn" id="bot-tag">1 hit (89.6% CF overall)</span>
-        </div>
-        <div class="theatre-grid">
-          <div class="view-tile">
-            <span class="view-label">Wide view</span>
-            <div class="video-frame">
-              <video id="vid-base-wide" src="static/video/bottom_divcrnm_wide.webm" poster="static/img/bottom_divcrnm_wide_poster.webp" muted playsinline preload="metadata" aria-label="DivC-PPO without safety constraint wide workspace view"></video>
-            </div>
-          </div>
-          <div class="view-tile">
-            <span class="view-label">Close-up view</span>
-            <div class="video-frame">
-              <video id="vid-base-close" src="static/video/bottom_divcrnm_close.webm" poster="static/img/bottom_divcrnm_close_poster.webp" muted playsinline preload="metadata" aria-label="DivC-PPO without safety constraint close-up view"></video>
-            </div>
-          </div>
-          <div class="view-tile">
-            <span class="view-label">Eye-in-hand view</span>
-            <div class="video-frame is-square">
-              <video id="vid-base-wrist" src="static/video/bottom_divcrnm_wrist.webm" poster="static/img/bottom_divcrnm_wrist_poster.webp" muted playsinline preload="metadata" aria-label="DivC-PPO without safety constraint eye-in-hand camera"></video>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
     <div class="timeline-bar">
@@ -130,7 +100,7 @@
       <span id="time-max">4.63 s</span>
     </div>
 
-    <p class="theatre-caption" id="theatre-caption">Bottom mode (Episode 3, seed 42): two tall front posts (40&ndash;45 cm) stand behind the enclosure opening. All six views are synchronized on the same episode: WS-PPO (top row) clears both posts with 0 hits, while DivC-PPO with the same 2&times;2 RNM observation and no Lagrangian constraint (bottom row) clips an obstacle (1 hit).</p>
+    <p class="theatre-caption" id="theatre-caption">Bottom mode (Episode 3, seed 42): two tall front posts (40&ndash;45 cm) stand behind the enclosure opening. All three synchronized views show WS-PPO clearing both posts with 0 hits and holding inside the 1 mm target box.</p>
   </div>
 </section>
 
@@ -280,7 +250,7 @@
 
           <div class="eq-card">
             <h4>Clipped SGD multiplier update</h4>
-            <p>Early training produces ~62&ndash;64 contact steps per episode before dropping below 1. Without clipping, raw excess jumps &lambda; rapidly; under Adam, early variance shrinks later updates by 26&times;. Clipping excess to [&minus;1, 1] before an SGD step keeps safety pressure steady as contacts become rare.</p>
+            <p>Early exploration peaks at 78&ndash;91 contact steps per episode before falling below 1. Under SafePO's default Adam update, those large early squared gradients accumulate in the second-moment state and shrink later steps. Clipping cost excess to [&minus;1, 1] before an SGD step caps early jumps while keeping safety pressure steady as contacts become rare.</p>
             <div class="math-line">&lambda; &larr; max(0, &lambda; + 0.035 &middot; clip(<em>J<sub>c</sub></em> &minus; <em>d</em>, &minus;1, 1)), &nbsp; <em>d</em> = 0.1</div>
           </div>
         </div>
@@ -413,8 +383,8 @@
     <div class="mech-stack">
 
       <div class="mech-item">
-        <h3>Multiplier update rule: clipped SGD vs. Adam</h3>
-        <p class="mech-desc">Replacing the clipped SGD step with the unclipped Adam update of SafePO lowers collision-free success on every seed (94.7% vs. 98.7%) and raises hits per episode 3.2&times; (0.055 vs. 0.017) because &lambda; stalls near 1.41 instead of climbing to 3.91.</p>
+        <h3>Multiplier update rule: clipped SGD vs. SafePO default Adam</h3>
+        <p class="mech-desc">To isolate the multiplier optimizer, we keep all other WS-PPO settings identical (&lambda;<sub>0</sub> = 0.2, per-rollout <em>J<sub>c</sub></em>, <em>d</em> = 0.1, learning rate 0.035, per-axis collision blame, and PPO hyperparameters) and replace only the clipped SGD step with the default Adam update of SafePO. Clipped SGD outperforms SafePO default Adam on every seed (98.7% vs. 94.7% collision-free success) and lowers hits per episode by 3.2&times; (0.017 vs. 0.055).</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -429,7 +399,7 @@
             </thead>
             <tbody>
               <tr class="row-ours">
-                <td>WS-PPO (clipped SGD, clip [&minus;1, 1])</td>
+                <td>WS-PPO (clipped SGD)</td>
                 <td>99.6 / 98.8 / 97.7</td>
                 <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
                 <td>99.5</td>
@@ -437,7 +407,7 @@
                 <td>3.91</td>
               </tr>
               <tr>
-                <td>Adam on raw cost excess (SafePO)</td>
+                <td>SafePO default Adam</td>
                 <td>95.3 / 96.9 / 91.8</td>
                 <td>94.7 <span class="ci">[92.8, 96.0]</span></td>
                 <td>99.2</td>
@@ -447,18 +417,16 @@
             </tbody>
           </table>
         </div>
-      </div>
 
-      <div class="mech-item">
-        <h3>Multiplier and cost dynamics during training</h3>
-        <div class="mech-split">
-          <div class="prose">
-            <p>Across all three seeds, &lambda; starts at 0.2, crosses 1.0 around 0.85&ndash;0.88 million environment steps, and climbs steadily to 3.86&ndash;3.98 without oscillation.</p>
-            <p>Episode collision cost begins at 62&ndash;64 contact steps during early exploration and drops to 0.39&ndash;0.50 over the final 20 updates. Because cost stays slightly above the target limit <em>d</em> = 0.1, &lambda; is still rising when training ends at 5 million steps.</p>
-          </div>
+        <div class="mech-split" style="margin-top: 20px;">
           <div class="fig-frame">
-            <img src="static/img/fig_q2b_lambda_cost.webp" width="1801" height="1852" alt="Training curves over 5 million environment steps showing the Lagrange multiplier climbing smoothly from 0.2 to 3.91 while episode collision cost drops from over 60 to 0.39–0.50 across seeds 42, 44, and 46." loading="lazy">
-            <p class="fig-caption">Lagrange multiplier &lambda; (top) and 10-update moving average episode cost (bottom) over 5 million steps across seeds 42, 44, and 46.</p>
+            <img src="static/img/fig_lambda_compare.webp" width="1560" height="1410" alt="Direct training comparison of WS-PPO (clipped SGD) versus SafePO default Adam over 5 million environment steps across seeds 42, 44, and 46: WS-PPO lambda climbs smoothly to 3.91 while SafePO default Adam flattens at 1.41, and WS-PPO reaches lower episode collision cost (0.44 vs. 0.69)." loading="lazy">
+            <p class="fig-caption">Training trajectories comparing WS-PPO (clipped SGD) and SafePO default Adam over 5 million environment steps (solid line: 3-seed mean; shaded band: min&ndash;max across seeds 42, 44, and 46). Top: Lagrange multiplier &lambda;. Bottom: episode collision cost (log scale) against target limit <em>d</em> = 0.1.</p>
+          </div>
+          <div class="prose">
+            <p>During early exploration, both variants peak at 78&ndash;91 contact steps per episode before collisions drop below 1. Under SafePO's default Adam update, those large early squared gradients remain in Adam's second-moment accumulator across the ~152 policy updates, shrinking later effective step sizes.</p>
+            <p>As a result, SafePO default Adam flattens near &lambda; = 1.41 (1.40&ndash;1.42 across seeds) and its final 20-update mean training cost stalls at 0.69 (0.65&ndash;0.73). WS-PPO's clipped SGD step bounds early jumps while preserving steady safety pressure as collisions become rare, climbing smoothly from 0.2 to 3.91 (3.86&ndash;3.98) and lowering final training cost to 0.44 (0.39&ndash;0.50).</p>
+            <p>Because training cost stays slightly above <em>d</em> = 0.1 at 5 million steps, &lambda; is still rising gradually when training ends. Deterministic evaluation reaches 0.017 hits per episode for WS-PPO versus 0.055 for SafePO default Adam.</p>
           </div>
         </div>
       </div>

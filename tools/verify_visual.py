@@ -66,7 +66,7 @@ def main() -> None:
             if width == 1280:
                 page.click('button[data-mode="top"]')
                 page.wait_for_timeout(300)
-                top_mid = page.text_content("#bot-title")
+                top_tag = page.text_content("#top-tag")
                 page.screenshot(path=str(OUT / f"topmode-{width}.png"))
 
                 page.locator("#method").scroll_into_view_if_needed()
@@ -88,7 +88,7 @@ def main() -> None:
                 page.wait_for_timeout(200)
                 page.screenshot(path=str(OUT / f"robustness-{width}.png"))
 
-                print(f'Interactive: topMode mid="{top_mid}", rnm@21cm="{rnm_val}"')
+                print(f'Interactive: topMode tag="{top_tag}", rnm@21cm="{rnm_val}"')
 
             print(f"{width}px: overflow={overflow}px, errors={len(errors)}")
             for err in errors:
