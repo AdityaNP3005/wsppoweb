@@ -80,6 +80,10 @@ def main() -> None:
                 page.wait_for_timeout(200)
                 page.screenshot(path=str(OUT / f"results-{width}.png"))
 
+                page.locator("#ablation").scroll_into_view_if_needed()
+                page.wait_for_timeout(200)
+                page.screenshot(path=str(OUT / f"ablation-{width}.png"))
+
                 page.locator("#mechanism").scroll_into_view_if_needed()
                 page.wait_for_timeout(200)
                 page.screenshot(path=str(OUT / f"mechanism-{width}.png"))

@@ -22,6 +22,7 @@
       <li><a href="#abstract">Abstract</a></li>
       <li><a href="#method">Method</a></li>
       <li><a href="#results">Results</a></li>
+      <li><a href="#ablation">Ablation</a></li>
       <li><a href="#mechanism">Mechanism</a></li>
       <li><a href="#robustness">Robustness</a></li>
       <li><a href="#bibtex">BibTeX</a></li>
@@ -374,11 +375,107 @@
   </div>
 </section>
 
+<section class="content-section" id="ablation">
+  <div class="wrap section-grid">
+    <div>
+      <h2 class="section-title">Ablation</h2>
+      <p class="section-lead">Removing or altering one component of WS-PPO at a time (seeds 42, 44, 46, 256 deterministic episodes per seed) to isolate each component's contribution.</p>
+    </div>
+    <div class="mech-stack">
+
+      <div class="mech-item">
+        <h3>Component ablation</h3>
+        <p class="mech-desc">Each row disables or replaces one building block of WS-PPO: eye-in-hand 2&times;2 RNM sensing, the Lagrangian safety constraint, per-axis collision cost assignment, per-axis reward credit, or the single shared multiplier.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Variant</th>
+                <th>s42 / s44 / s46<br>(% CF)</th>
+                <th>Collision-free<br>(%) [95% CI]</th>
+                <th>Approach<br>(%)</th>
+                <th>Hits /<br>ep</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-ours">
+                <td>WS-PPO (full: 2&times;2 RNM + per-axis cost + 1 &lambda;)</td>
+                <td>99.6 / 98.8 / 97.7</td>
+                <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
+                <td>99.5</td>
+                <td>0.017</td>
+              </tr>
+              <tr>
+                <td>Without safety constraint (DivC-PPO + 2&times;2 RNM)</td>
+                <td>84.8 / 95.7 / 88.3</td>
+                <td>89.6 <span class="ci">[87.2, 91.6]</span></td>
+                <td>99.7</td>
+                <td>0.113</td>
+              </tr>
+              <tr>
+                <td>Without RNM &amp; safety constraint (DivC-PPO, 12-D)</td>
+                <td>19.1 / 1.6 / 31.2</td>
+                <td>17.3 <span class="ci">[14.8, 20.2]</span></td>
+                <td>23.8</td>
+                <td>3.380</td>
+              </tr>
+              <tr>
+                <td>Without RNM (DivC-Lag, 12-D, 1 &lambda;)</td>
+                <td colspan="4" style="text-align:left;color:var(--muted);font-style:italic;">Retraining in progress on final workspace anchor (seeds 42, 44, 46)</td>
+              </tr>
+              <tr>
+                <td>Without per-axis collision cost (scalar cost on X, Y, Z)</td>
+                <td>0.0 / 0.0 / 0.0</td>
+                <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+                <td>0.0</td>
+                <td>0.000</td>
+              </tr>
+              <tr>
+                <td>Without per-axis credit (PPO-Lag + 2&times;2 RNM)</td>
+                <td>0.0 / 0.0 / 0.0</td>
+                <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+                <td>0.0</td>
+                <td>0.029</td>
+              </tr>
+              <tr>
+                <td>Three multipliers (3 &lambda; per axis, <em>d</em>/3 each, 2&times;2 RNM)</td>
+                <td colspan="4" style="text-align:left;color:var(--muted);font-style:italic;">Queued for retraining on final workspace anchor (seeds 42, 44, 46)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Without RNM, standard PPO and PPO-Lag also remain at 0.0% across all three seeds (median 3-D error ~295 mm). Pending rows will be populated once deterministic 256-episode validation finishes for all three seeds.</p>
+      </div>
+
+      <div class="mech-item">
+        <h3>Per-axis collision cost vs. scalar collision cost</h3>
+        <p class="mech-desc">Charging every contact step as a scalar cost to all three Cartesian axes prevents the arm from reaching the target on every seed (0.0% approach success, 327.5 mm mean 3-D error, final &lambda; = 1.80). Charging only the responsible axes keeps motion along uninvolved axes unpenalized.</p>
+        <div class="mech-split">
+          <div class="video-panel">
+            <div class="panel-head">
+              <span class="panel-name">Scalar collision cost rollout (Episode 3, seed 42)</span>
+              <span class="panel-tag tag-warn">0.0% success</span>
+            </div>
+            <div class="video-frame">
+              <video class="auto-vis" src="static/video/q2d_scalar_wide.webm" poster="static/img/q2d_scalar_wide_poster.webp" muted loop playsinline preload="none" aria-label="Scalar collision cost variant stalling outside the enclosure"></video>
+            </div>
+            <div class="panel-foot">With every contact charged to X, Y, and Z alike, the arm stops outside the enclosure instead of entering.</div>
+          </div>
+          <div class="prose">
+            <p>When a single scalar cost is copied to all three action axes, any contact along one direction simultaneously suppresses forward approach and vertical clearance. Across all three seeds, the policy learns to halt outside the enclosure rather than risk contact.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
 <section class="content-section" id="mechanism">
   <div class="wrap section-grid">
     <div>
       <h2 class="section-title">Mechanism controls</h2>
-      <p class="section-lead">Each test changes one component of WS-PPO at a time (2&times;2 RNM, seeds 42, 44, 46, 256 deterministic episodes per seed) to isolate what drives collision-free accuracy.</p>
+      <p class="section-lead">Controlled tests on the Lagrangian mechanism of WS-PPO (2&times;2 RNM, seeds 42, 44, 46, 256 deterministic episodes per seed): how the multiplier update rule and cost limit shape training and safety.</p>
     </div>
     <div class="mech-stack">
 
@@ -473,59 +570,6 @@
               </tr>
             </tbody>
           </table>
-        </div>
-      </div>
-
-      <div class="mech-item">
-        <h3>Per-axis collision cost vs. scalar collision cost</h3>
-        <p class="mech-desc">Charging every contact step as a scalar cost to all three Cartesian axes prevents the arm from reaching the target on every seed (0.0% approach success, 327.5 mm mean 3-D error). Charging only the responsible axes keeps motion along uninvolved axes unpenalized.</p>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Collision cost assignment</th>
-                <th>s42 / s44 / s46<br>(% CF)</th>
-                <th>Collision-free<br>(%) [95% CI]</th>
-                <th>Approach<br>(%)</th>
-                <th>Hits /<br>ep</th>
-                <th>Final<br>&lambda;</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="row-ours">
-                <td>Per-axis collision cost (WS-PPO)</td>
-                <td>99.6 / 98.8 / 97.7</td>
-                <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
-                <td>99.5</td>
-                <td>0.017</td>
-                <td>3.91</td>
-              </tr>
-              <tr>
-                <td>Scalar cost on all three axes</td>
-                <td>0.0 / 0.0 / 0.0</td>
-                <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
-                <td>0.0</td>
-                <td>0.000</td>
-                <td>1.80</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="mech-split" style="margin-top: 18px;">
-          <div class="video-panel">
-            <div class="panel-head">
-              <span class="panel-name">Scalar collision cost rollout (Episode 3, seed 42)</span>
-              <span class="panel-tag tag-warn">0.0% success</span>
-            </div>
-            <div class="video-frame">
-              <video class="auto-vis" src="static/video/q2d_scalar_wide.webm" poster="static/img/q2d_scalar_wide_poster.webp" muted loop playsinline preload="none" aria-label="Scalar collision cost variant stalling outside the enclosure"></video>
-            </div>
-            <div class="panel-foot">With every contact charged to X, Y, and Z alike, the arm stops outside the enclosure instead of entering.</div>
-          </div>
-          <div class="prose">
-            <p>When a single scalar cost is copied to all three action axes, any contact along one direction simultaneously suppresses forward approach and vertical clearance. Across all three seeds, the policy learns to halt outside the enclosure rather than risk contact.</p>
-          </div>
         </div>
       </div>
 
