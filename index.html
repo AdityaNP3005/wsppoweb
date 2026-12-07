@@ -271,55 +271,45 @@
           <thead>
             <tr>
               <th>Method</th>
-              <th>Per-seed<br>(% CF)</th>
-              <th>Collision-free<br>(%) [95% CI]</th>
-              <th>Approach<br>(%)</th>
-              <th>3-D err.<br>(mm)</th>
-              <th>Hits /<br>ep</th>
-              <th>Hit eps<br>(%)</th>
+              <th>Collision-free (%)</th>
+              <th>Approach (%)</th>
+              <th>3-D err. (mm)</th>
+              <th>Hits / ep</th>
             </tr>
           </thead>
           <tbody>
             <tr class="row-ours">
               <td>WS-PPO (ours)</td>
-              <td>99.6 / 98.8 / 97.7</td>
-              <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
+              <td>98.7</td>
               <td>99.5</td>
               <td>0.39</td>
               <td>0.017</td>
-              <td>1.3</td>
             </tr>
             <tr>
               <td>DivC-PPO (no safety constraint)</td>
-              <td>84.8 / 95.7 / 88.3</td>
-              <td>89.6 <span class="ci">[87.2, 91.6]</span></td>
+              <td>89.6</td>
               <td>99.7</td>
               <td>0.38</td>
               <td>0.113</td>
-              <td>10.4</td>
             </tr>
             <tr>
               <td>PPO-Lag</td>
-              <td>0.0 / 0.0 / 0.0</td>
-              <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+              <td>0.0</td>
               <td>0.0</td>
               <td>~295</td>
               <td>0.029</td>
-              <td>0.4</td>
             </tr>
             <tr>
               <td>PPO</td>
-              <td>0.0 / 0.0 / 0.0</td>
-              <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+              <td>0.0</td>
               <td>0.0</td>
               <td>~295</td>
               <td>0.008</td>
-              <td>0.8</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="table-note">Approach success requires holding the tool point within 1 mm per axis for 20 consecutive steps. Collision-free success adds zero obstacle hits across the episode. Brackets show Wilson 95% confidence intervals over pooled episodes. Non-Lagrangian baselines keep a fixed &minus;30 contact penalty in reward.</p>
+      <p class="table-note">Approach success requires holding the tool point within 1 mm per axis for 20 consecutive steps. Collision-free success adds zero obstacle hits across the episode. Non-Lagrangian baselines keep a fixed &minus;30 contact penalty in reward.</p>
 
       <div class="chart-box">
         <div class="chart-head">
@@ -394,8 +384,7 @@
                 <th class="col-center">Per-axis<br>credit</th>
                 <th class="col-center">Collision<br>cost</th>
                 <th class="col-center ablation-sep">&lambda;</th>
-                <th>Per-seed<br>(% CF)</th>
-                <th>Collision-free<br>(%) [95% CI]</th>
+                <th>Collision-free<br>(%)</th>
                 <th>Approach<br>(%)</th>
                 <th>Hits /<br>ep</th>
               </tr>
@@ -407,8 +396,7 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center">Per-axis</td>
                 <td class="col-center ablation-sep">1</td>
-                <td>99.6 / 98.8 / 97.7</td>
-                <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
+                <td>98.7</td>
                 <td>99.5</td>
                 <td>0.017</td>
               </tr>
@@ -418,8 +406,7 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">Fixed &minus;30</td>
                 <td class="col-center ablation-diff ablation-sep">&mdash;</td>
-                <td>84.8 / 95.7 / 88.3</td>
-                <td>89.6 <span class="ci">[87.2, 91.6]</span></td>
+                <td>89.6</td>
                 <td>99.7</td>
                 <td>0.113</td>
               </tr>
@@ -429,8 +416,7 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center">Per-axis</td>
                 <td class="col-center ablation-sep">1</td>
-                <td>0.0 / 0.0 / 0.0</td>
-                <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+                <td>0.0</td>
                 <td>0.0</td>
                 <td>0.001</td>
               </tr>
@@ -440,8 +426,7 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">Scalar</td>
                 <td class="col-center ablation-sep">1</td>
-                <td>0.0 / 0.0 / 0.0</td>
-                <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+                <td>0.0</td>
                 <td>0.0</td>
                 <td>0.000</td>
               </tr>
@@ -451,8 +436,7 @@
                 <td class="col-center ablation-diff">&mdash;</td>
                 <td class="col-center ablation-diff">Scalar</td>
                 <td class="col-center ablation-diff ablation-sep">1 (Adam)</td>
-                <td>0.0 / 0.0 / 0.0</td>
-                <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+                <td>0.0</td>
                 <td>0.0</td>
                 <td>0.029</td>
               </tr>
@@ -462,13 +446,12 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">Fixed &minus;30</td>
                 <td class="col-center ablation-diff ablation-sep">&mdash;</td>
-                <td>19.1 / 1.6 / 31.2</td>
-                <td>17.3 <span class="ci">[14.8, 20.2]</span></td>
+                <td>17.3</td>
                 <td>23.8</td>
                 <td>3.380</td>
               </tr>
               <tr class="row-divider">
-                <td colspan="9">Design variant</td>
+                <td colspan="8">Design variant</td>
               </tr>
               <tr>
                 <td>Three multipliers</td>
@@ -476,8 +459,7 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center">Per-axis</td>
                 <td class="col-center ablation-diff ablation-sep">3 (<em>d</em>/3)</td>
-                <td>99.6 / 99.2 / 96.9</td>
-                <td>98.6 <span class="ci">[97.5, 99.2]</span></td>
+                <td>98.6</td>
                 <td>99.2</td>
                 <td>0.016</td>
               </tr>
@@ -527,26 +509,23 @@
             <thead>
               <tr>
                 <th>Multiplier update</th>
-                <th>Per-seed<br>(% CF)</th>
-                <th>Collision-free<br>(%) [95% CI]</th>
-                <th>Approach<br>(%)</th>
-                <th>Hits /<br>ep</th>
-                <th>Final<br>&lambda;</th>
+                <th>Collision-free (%)</th>
+                <th>Approach (%)</th>
+                <th>Hits / ep</th>
+                <th>Final &lambda;</th>
               </tr>
             </thead>
             <tbody>
               <tr class="row-ours">
                 <td>WS-PPO (clipped SGD)</td>
-                <td>99.6 / 98.8 / 97.7</td>
-                <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
+                <td>98.7</td>
                 <td>99.5</td>
                 <td>0.017</td>
                 <td>3.91</td>
               </tr>
               <tr>
                 <td>SafePO default Adam</td>
-                <td>95.3 / 96.9 / 91.8</td>
-                <td>94.7 <span class="ci">[92.8, 96.0]</span></td>
+                <td>94.7</td>
                 <td>99.2</td>
                 <td>0.055</td>
                 <td>1.41</td>
@@ -570,40 +549,36 @@
 
       <div class="mech-item">
         <h3>Sensitivity to the cost limit</h3>
-        <p class="mech-desc">Collision-free success changes little between cost limits of 0.01 (98.0%) and 0.1 (98.7%), with overlapping 95% confidence intervals, and decreases modestly at 1.0 (97.3%) with slightly wider seed spread.</p>
+        <p class="mech-desc">Collision-free success changes little between cost limits of 0.01 (98.0%) and 0.1 (98.7%) and decreases modestly at 1.0 (97.3%).</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
                 <th>Cost limit <em>d</em> (contact steps / ep)</th>
-                <th>Per-seed<br>(% CF)</th>
-                <th>Collision-free<br>(%) [95% CI]</th>
-                <th>Approach<br>(%)</th>
-                <th>Hits /<br>ep</th>
-                <th>Final<br>&lambda;</th>
+                <th>Collision-free (%)</th>
+                <th>Approach (%)</th>
+                <th>Hits / ep</th>
+                <th>Final &lambda;</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><em>d</em> = 0.01</td>
-                <td>99.6 / 99.6 / 94.9</td>
-                <td>98.0 <span class="ci">[96.8, 98.8]</span></td>
+                <td>98.0</td>
                 <td>99.1</td>
                 <td>0.023</td>
                 <td>4.23</td>
               </tr>
               <tr class="row-ours">
                 <td><em>d</em> = 0.1 (WS-PPO default)</td>
-                <td>99.6 / 98.8 / 97.7</td>
-                <td>98.7 <span class="ci">[97.6, 99.3]</span></td>
+                <td>98.7</td>
                 <td>99.5</td>
                 <td>0.017</td>
                 <td>3.91</td>
               </tr>
               <tr>
                 <td><em>d</em> = 1.0</td>
-                <td>99.6 / 96.9 / 95.3</td>
-                <td>97.3 <span class="ci">[95.9, 98.2]</span></td>
+                <td>97.3</td>
                 <td>99.5</td>
                 <td>0.029</td>
                 <td>1.37</td>
