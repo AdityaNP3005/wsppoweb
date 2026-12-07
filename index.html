@@ -429,7 +429,10 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center">Per-axis</td>
                 <td class="col-center ablation-sep">1</td>
-                <td colspan="4" class="ablation-pending">Retraining in progress</td>
+                <td>0.0 / 0.0 / 0.0</td>
+                <td>0.0 <span class="ci">[0.0, 0.5]</span></td>
+                <td>0.0</td>
+                <td>0.001</td>
               </tr>
               <tr>
                 <td>&minus; Per-axis collision cost</td>
@@ -473,12 +476,15 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center">Per-axis</td>
                 <td class="col-center ablation-diff ablation-sep">3 (<em>d</em>/3)</td>
-                <td colspan="4" class="ablation-pending">Queued for retraining</td>
+                <td>99.6 / 99.2 / 96.9</td>
+                <td>98.6 <span class="ci">[97.5, 99.2]</span></td>
+                <td>99.2</td>
+                <td>0.016</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-note">Shaded cells mark what changes relative to WS-PPO (full). "&minus; Per-axis credit" corresponds to PPO-Lag with 2&times;2 RNM. Without RNM, standard PPO and PPO-Lag also remain at 0.0% across all three seeds. Pending rows will be updated once validation finishes.</p>
+        <p class="table-note">Shaded cells mark what changes relative to WS-PPO (full). Removing RNM while keeping the safety constraint drops success to 0.0% because the blind policy halts outside the enclosure. Using three per-axis multipliers matches one shared multiplier (98.6% vs. 98.7% CF), showing that one shared multiplier suffices. "&minus; Per-axis credit" corresponds to PPO-Lag with 2&times;2 RNM. Without RNM, standard PPO and PPO-Lag also remain at 0.0%.</p>
       </div>
 
       <div class="mech-item">
