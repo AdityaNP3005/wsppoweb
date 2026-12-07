@@ -280,36 +280,36 @@
           <tbody>
             <tr class="row-ours">
               <td>WS-PPO (ours)</td>
-              <td>98.7</td>
-              <td>99.5</td>
-              <td>0.39</td>
-              <td>0.017</td>
+              <td>98.7 <span class="ci">&plusmn; 1.0</span></td>
+              <td>99.5 <span class="ci">&plusmn; 0.9</span></td>
+              <td>0.40 <span class="ci">&plusmn; 0.06</span></td>
+              <td>0.017 <span class="ci">&plusmn; 0.014</span></td>
             </tr>
             <tr>
               <td>DivC-PPO (no safety constraint)</td>
-              <td>89.6</td>
-              <td>99.7</td>
-              <td>0.38</td>
-              <td>0.113</td>
+              <td>89.6 <span class="ci">&plusmn; 5.6</span></td>
+              <td>99.7 <span class="ci">&plusmn; 0.5</span></td>
+              <td>0.38 <span class="ci">&plusmn; 0.05</span></td>
+              <td>0.113 <span class="ci">&plusmn; 0.062</span></td>
             </tr>
             <tr>
               <td>PPO-Lag</td>
-              <td>0.0</td>
-              <td>0.0</td>
-              <td>~295</td>
-              <td>0.029</td>
+              <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
+              <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
+              <td>294.9 <span class="ci">&plusmn; 0.4</span></td>
+              <td>0.029 <span class="ci">&plusmn; 0.050</span></td>
             </tr>
             <tr>
               <td>PPO</td>
-              <td>0.0</td>
-              <td>0.0</td>
-              <td>~295</td>
-              <td>0.008</td>
+              <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
+              <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
+              <td>295.1 <span class="ci">&plusmn; 1.0</span></td>
+              <td>0.008 <span class="ci">&plusmn; 0.010</span></td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="table-note">Approach success requires holding the tool point within 1 mm per axis for 20 consecutive steps. Collision-free success adds zero obstacle hits across the episode. Non-Lagrangian baselines keep a fixed &minus;30 contact penalty in reward.</p>
+      <p class="table-note">Values report mean &plusmn; sample standard deviation across three seeds (256 deterministic episodes per seed). Approach success requires holding the tool point within 1 mm per axis for 20 consecutive steps. Collision-free success adds zero obstacle hits across the episode. Non-Lagrangian baselines keep a fixed &minus;30 contact penalty in reward.</p>
 
       <div class="chart-box">
         <div class="chart-head">
@@ -396,9 +396,9 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center">Per-axis</td>
                 <td class="col-center ablation-sep">1</td>
-                <td>98.7</td>
-                <td>99.5</td>
-                <td>0.017</td>
+                <td>98.7 <span class="ci">&plusmn; 1.0</span></td>
+                <td>99.5 <span class="ci">&plusmn; 0.9</span></td>
+                <td>0.017 <span class="ci">&plusmn; 0.014</span></td>
               </tr>
               <tr>
                 <td>&minus; Safety constraint</td>
@@ -406,9 +406,9 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">Fixed &minus;30</td>
                 <td class="col-center ablation-diff ablation-sep">&mdash;</td>
-                <td>89.6</td>
-                <td>99.7</td>
-                <td>0.113</td>
+                <td>89.6 <span class="ci">&plusmn; 5.6</span></td>
+                <td>99.7 <span class="ci">&plusmn; 0.5</span></td>
+                <td>0.113 <span class="ci">&plusmn; 0.062</span></td>
               </tr>
               <tr>
                 <td>&minus; 2&times;2 RNM</td>
@@ -416,9 +416,9 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center">Per-axis</td>
                 <td class="col-center ablation-sep">1</td>
-                <td>0.0</td>
-                <td>0.0</td>
-                <td>0.001</td>
+                <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
+                <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
+                <td>0.001 <span class="ci">&plusmn; 0.002</span></td>
               </tr>
               <tr>
                 <td>&minus; Per-axis collision cost</td>
@@ -426,9 +426,9 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">Scalar</td>
                 <td class="col-center ablation-sep">1</td>
-                <td>0.0</td>
-                <td>0.0</td>
-                <td>0.000</td>
+                <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
+                <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
+                <td>0.000 <span class="ci">&plusmn; 0.000</span></td>
               </tr>
               <tr>
                 <td>&minus; Per-axis credit</td>
@@ -436,9 +436,9 @@
                 <td class="col-center ablation-diff">&mdash;</td>
                 <td class="col-center ablation-diff">Scalar</td>
                 <td class="col-center ablation-diff ablation-sep">1 (Adam)</td>
-                <td>0.0</td>
-                <td>0.0</td>
-                <td>0.029</td>
+                <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
+                <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
+                <td>0.029 <span class="ci">&plusmn; 0.050</span></td>
               </tr>
               <tr>
                 <td>&minus; RNM &amp; safety constraint</td>
@@ -446,9 +446,9 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">Fixed &minus;30</td>
                 <td class="col-center ablation-diff ablation-sep">&mdash;</td>
-                <td>17.3</td>
-                <td>23.8</td>
-                <td>3.380</td>
+                <td>17.3 <span class="ci">&plusmn; 14.9</span></td>
+                <td>23.8 <span class="ci">&plusmn; 20.5</span></td>
+                <td>3.380 <span class="ci">&plusmn; 4.416</span></td>
               </tr>
               <tr class="row-divider">
                 <td colspan="8">Design variant</td>
@@ -459,14 +459,14 @@
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center">Per-axis</td>
                 <td class="col-center ablation-diff ablation-sep">3 (<em>d</em>/3)</td>
-                <td>98.6</td>
-                <td>99.2</td>
-                <td>0.016</td>
+                <td>98.6 <span class="ci">&plusmn; 1.5</span></td>
+                <td>99.2 <span class="ci">&plusmn; 1.4</span></td>
+                <td>0.016 <span class="ci">&plusmn; 0.017</span></td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-note">Shaded cells mark what changes relative to WS-PPO (full). Removing RNM while keeping the safety constraint drops success to 0.0% because the blind policy halts outside the enclosure. Using three per-axis multipliers matches one shared multiplier (98.6% vs. 98.7% CF), showing that one shared multiplier suffices. "&minus; Per-axis credit" corresponds to PPO-Lag with 2&times;2 RNM. Without RNM, standard PPO and PPO-Lag also remain at 0.0%.</p>
+        <p class="table-note">Values report mean &plusmn; sample standard deviation across three seeds. Shaded cells mark what changes relative to WS-PPO (full). Removing RNM while keeping the safety constraint drops success to 0.0% because the blind policy halts outside the enclosure. Using three per-axis multipliers matches one shared multiplier (98.6% vs. 98.7% CF), showing that one shared multiplier suffices. "&minus; Per-axis credit" corresponds to PPO-Lag with 2&times;2 RNM. Without RNM, standard PPO and PPO-Lag also remain at 0.0%.</p>
       </div>
 
       <div class="mech-item">
@@ -518,17 +518,17 @@
             <tbody>
               <tr class="row-ours">
                 <td>WS-PPO (clipped SGD)</td>
-                <td>98.7</td>
-                <td>99.5</td>
-                <td>0.017</td>
-                <td>3.91</td>
+                <td>98.7 <span class="ci">&plusmn; 1.0</span></td>
+                <td>99.5 <span class="ci">&plusmn; 0.9</span></td>
+                <td>0.017 <span class="ci">&plusmn; 0.014</span></td>
+                <td>3.91 <span class="ci">&plusmn; 0.06</span></td>
               </tr>
               <tr>
                 <td>SafePO default Adam</td>
-                <td>94.7</td>
-                <td>99.2</td>
-                <td>0.055</td>
-                <td>1.41</td>
+                <td>94.7 <span class="ci">&plusmn; 2.6</span></td>
+                <td>99.2 <span class="ci">&plusmn; 1.4</span></td>
+                <td>0.055 <span class="ci">&plusmn; 0.028</span></td>
+                <td>1.41 <span class="ci">&plusmn; 0.01</span></td>
               </tr>
             </tbody>
           </table>
@@ -564,24 +564,24 @@
             <tbody>
               <tr>
                 <td><em>d</em> = 0.01</td>
-                <td>98.0</td>
-                <td>99.1</td>
-                <td>0.023</td>
-                <td>4.23</td>
+                <td>98.0 <span class="ci">&plusmn; 2.7</span></td>
+                <td>99.1 <span class="ci">&plusmn; 1.6</span></td>
+                <td>0.023 <span class="ci">&plusmn; 0.031</span></td>
+                <td>4.23 <span class="ci">&plusmn; 0.03</span></td>
               </tr>
               <tr class="row-ours">
                 <td><em>d</em> = 0.1 (WS-PPO default)</td>
-                <td>98.7</td>
-                <td>99.5</td>
-                <td>0.017</td>
-                <td>3.91</td>
+                <td>98.7 <span class="ci">&plusmn; 1.0</span></td>
+                <td>99.5 <span class="ci">&plusmn; 0.9</span></td>
+                <td>0.017 <span class="ci">&plusmn; 0.014</span></td>
+                <td>3.91 <span class="ci">&plusmn; 0.06</span></td>
               </tr>
               <tr>
                 <td><em>d</em> = 1.0</td>
-                <td>97.3</td>
-                <td>99.5</td>
-                <td>0.029</td>
-                <td>1.37</td>
+                <td>97.3 <span class="ci">&plusmn; 2.2</span></td>
+                <td>99.5 <span class="ci">&plusmn; 0.9</span></td>
+                <td>0.029 <span class="ci">&plusmn; 0.024</span></td>
+                <td>1.37 <span class="ci">&plusmn; 0.19</span></td>
               </tr>
             </tbody>
           </table>
