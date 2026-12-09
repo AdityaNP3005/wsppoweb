@@ -6,7 +6,7 @@
   <title>WS-PPO: Safe RL for Millimeter Arm Positioning with an Eye-in-Hand Depth Camera</title>
   <meta name="description" content="Workspace-Sensing PPO (WS-PPO) combines a four-value Region Nearness Map from an eye-in-hand depth camera, per-axis collision costs, and a clipped Lagrange multiplier update for sub-millimeter safe arm positioning.">
   <meta property="og:title" content="WS-PPO: Safe RL for Millimeter Arm Positioning with an Eye-in-Hand Depth Camera">
-  <meta property="og:description" content="98.7% collision-free success and 0.39 mm median 3-D error across three seeds on a simulated UR10e workspace with random static posts and held-out obstacle shapes.">
+  <meta property="og:description" content="98.7% collision-free success and 0.40 mm median 3-D error across three seeds on a simulated UR10e workspace with random static posts and held-out obstacle shapes.">
   <meta property="og:image" content="static/img/bottom_wsppo_close_poster.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,8 +111,8 @@
       <p class="section-lead">Simulated UR10e positioning inside a cluttered enclosure with random static posts and held-out obstacle shapes.</p>
     </div>
     <div class="prose">
-      <p>Vision-guided positioning moves a robot tool to small objects from camera feedback in cluttered workspaces. Reinforcement learning (RL) with per-axis credit assignment (DivC-PPO) reaches sub-millimeter error on this task but lacks obstacle sensing and safety constraints. PPO-Lagrangian (PPO-Lag) adds a collision constraint but assigns every collision cost to the whole action. Based on this limitation, we propose Workspace-Sensing PPO (WS-PPO), a safe RL method that assigns collision costs to the responsible Cartesian axes under a clipped Lagrange multiplier update. To sense obstacles, WS-PPO compresses the eye-in-hand depth image into a four-value Region Nearness Map (RNM).</p>
-      <p>On a simulated UR10e task with random static posts and held-out obstacle shapes, WS-PPO reaches a median 3-D error of 0.39 mm, 99.5% approach success, and 98.7% collision-free success over three seeds. With the same RNM observation, DivC-PPO without a safety constraint reaches 0.38 mm, 99.7%, and 89.6%, whereas PPO and PPO-Lag stop about 295 mm from the target. Mechanism controls show that the clipped multiplier step outperforms the Adam update of SafePO and that assigning every collision cost to all three axes keeps the arm from reaching the target. Collision-free success changes little between cost limits of 0.01 and 1.0, with denser side and rear posts, and under up to 10 mm of depth noise on the RNM input. These results show that eye-in-hand nearness sensing and per-axis collision costs add obstacle safety to sub-millimeter RL positioning in simulation.</p>
+      <p>Guiding a robot arm to a small target inside a cluttered space with an eye-in-hand camera requires millimeter accuracy without hitting nearby obstacles. Per-axis reinforcement learning (RL), such as DivC-PPO, reaches millimeter accuracy without obstacle safety, and standard safe RL (PPO-Lag) blames every movement direction for a single contact, which stalls safe motion. Based on this limitation, we propose Workspace-Sensing PPO (WS-PPO), a safe RL method that senses obstacles from the eye-in-hand depth camera and charges each collision only to the movement axes that caused it. WS-PPO summarizes the depth image into four nearness values, called a Region Nearness Map (RNM), and adjusts its safety weight in bounded steps so early collisions do not halt learning.</p>
+      <p>On a simulated UR10e task with random static posts and held-out obstacle shapes, WS-PPO achieves 98.7% collision-free success and 0.40 mm median 3-D error over three seeds. With the same RNM input, DivC-PPO without a safety constraint reaches 89.6% collision-free success at 0.38 mm median error, and PPO and PPO-Lag never reach the target. Removing the RNM or per-axis collision costs stops the arm from reaching the target, and performance stays high across cost limits, denser side and rear posts, and depth noise on the RNM input.</p>
     </div>
   </div>
 </section>
@@ -244,7 +244,7 @@
         <div class="two-col-eq">
           <div class="eq-card">
             <h4>Per-axis collision cost</h4>
-            <p>Contact is moved out of the reward into a per-axis cost stream <em>c<sub>t,i</sub></em> &isin; {0, 1}. An axis is responsible when the gripper box leaves the enclosure's safe range along that axis. If no axis is violated (such as arm-link, clutter, or post contact), the axis with the dominant contact force is responsible.</p>
+            <p>Contact is moved out of the reward into a per-axis cost stream <em>c<sub>t,i</sub></em> &isin; {0, 1}. An axis is responsible when the gripper box leaves the enclosure's safe range along that axis. If no axis is violated (such as arm-link, clutter, or post contact), the axes carrying the largest contact-force components are responsible.</p>
             <div class="math-line"><em>&Acirc;<sub>t,i</sub></em> = ( norm(<em>A<sub>t,i</sub><sup>r</sup></em>) &minus; &lambda; (<em>A<sub>t,i</sub><sup>c</sup></em> &minus; mean(<em>A<sub>i</sub><sup>c</sup></em>)) ) / (1 + &lambda;)</div>
           </div>
 
@@ -319,7 +319,7 @@
             <span><i class="swatch" style="background:#5c8db8"></i>DivC-PPO (no safety constraint)</span>
           </div>
         </div>
-        <svg viewBox="0 0 740 162" style="display:block;width:100%;height:auto" role="img" aria-label="Grouped bar chart comparing collision-free success with 2x2 RNM across overall, bottom mode, and top mode: WS-PPO reaches 98.7%, 97.5%, and 100.0%; DivC-PPO without safety reaches 89.6%, 83.5%, and 96.0%.">
+        <svg viewBox="0 0 740 162" style="display:block;width:100%;height:auto" role="img" aria-label="Grouped bar chart comparing collision-free success with 2x2 RNM across overall, bottom mode, and top mode: WS-PPO reaches 98.7%, 97.4%, and 100.0%; DivC-PPO without safety reaches 89.6%, 83.3%, and 96.1%.">
           <!-- Gridlines -->
           <g stroke="#e6ecf2" stroke-width="1">
             <line x1="150" y1="10" x2="150" y2="138"/>
@@ -337,17 +337,17 @@
 
           <!-- Bottom mode -->
           <text x="140" y="78" text-anchor="end" font-size="12" font-weight="600" fill="#161c24">Bottom mode</text>
-          <rect x="150" y="58" width="507.0" height="14" rx="2" fill="#0f5e9c"/>
-          <text x="663" y="69" font-size="11" font-weight="600" fill="#0f5e9c">97.5%</text>
-          <rect x="150" y="75" width="434.2" height="14" rx="2" fill="#5c8db8"/>
-          <text x="590" y="86" font-size="11" fill="#2e3846">83.5%</text>
+          <rect x="150" y="58" width="506.5" height="14" rx="2" fill="#0f5e9c"/>
+          <text x="663" y="69" font-size="11" font-weight="600" fill="#0f5e9c">97.4%</text>
+          <rect x="150" y="75" width="433.2" height="14" rx="2" fill="#5c8db8"/>
+          <text x="589" y="86" font-size="11" fill="#2e3846">83.3%</text>
 
           <!-- Top mode -->
           <text x="140" y="122" text-anchor="end" font-size="12" font-weight="600" fill="#161c24">Top mode</text>
           <rect x="150" y="102" width="520.0" height="14" rx="2" fill="#0f5e9c"/>
           <text x="675" y="113" font-size="11" font-weight="600" fill="#0f5e9c">100.0%</text>
-          <rect x="150" y="119" width="499.2" height="14" rx="2" fill="#5c8db8"/>
-          <text x="655" y="130" font-size="11" fill="#2e3846">96.0%</text>
+          <rect x="150" y="119" width="499.7" height="14" rx="2" fill="#5c8db8"/>
+          <text x="655" y="130" font-size="11" fill="#2e3846">96.1%</text>
 
           <!-- Axis ticks -->
           <g font-size="10.5" fill="#566373" text-anchor="middle">
@@ -358,7 +358,7 @@
             <text x="670" y="155">100%</text>
           </g>
         </svg>
-        <p class="fig-caption">WS-PPO reduces obstacle hits by 6.7&times; compared with DivC-PPO without a safety constraint (0.017 vs. 0.113 hits per episode) while keeping 0.39 mm median 3-D precision. With the same 2&times;2 RNM observation, PPO and PPO-Lag remain at 0.0% in both modes.</p>
+        <p class="fig-caption">WS-PPO reduces obstacle hits by 6.7&times; compared with DivC-PPO without a safety constraint (0.017 vs. 0.113 hits per episode) while keeping 0.40 mm median 3-D precision. With the same 2&times;2 RNM observation, PPO and PPO-Lag remain at 0.0% in both modes.</p>
       </div>
     </div>
   </div>
@@ -497,7 +497,7 @@
   <div class="wrap section-grid">
     <div>
       <h2 class="section-title">Mechanism controls</h2>
-      <p class="section-lead">Controlled tests on the Lagrangian mechanism of WS-PPO (3 seeds, 256 deterministic episodes per seed): how the multiplier update rule and cost limit shape training and safety.</p>
+      <p class="section-lead">Single-change controls on WS-PPO (3 seeds, 256 deterministic episodes per seed): multiplier update rule, cost limit, and RNM grid resolution.</p>
     </div>
     <div class="mech-stack">
 
@@ -588,6 +588,72 @@
         </div>
       </div>
 
+      <div class="mech-item">
+        <h3>RNM grid resolution</h3>
+        <p class="mech-desc">Collision-free success stays above 98% with one or four regions (1&times;1 and 2&times;2) and drops as the grid becomes finer, down to 0.5% at 6&times;8.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>RNM grid</th>
+                <th>Collision-free (%)</th>
+                <th>Approach (%)</th>
+                <th>Hits / ep</th>
+                <th>Median 3-D (mm)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1&times;1</td>
+                <td>99.7 <span class="ci">&plusmn; 0.2</span></td>
+                <td>100.0 <span class="ci">&plusmn; 0.0</span></td>
+                <td>0.003 <span class="ci">&plusmn; 0.002</span></td>
+                <td>0.31 <span class="ci">&plusmn; 0.02</span></td>
+              </tr>
+              <tr class="row-ours">
+                <td>2&times;2 (WS-PPO)</td>
+                <td>98.7 <span class="ci">&plusmn; 1.0</span></td>
+                <td>99.5 <span class="ci">&plusmn; 0.9</span></td>
+                <td>0.017 <span class="ci">&plusmn; 0.014</span></td>
+                <td>0.40 <span class="ci">&plusmn; 0.06</span></td>
+              </tr>
+              <tr>
+                <td>2&times;4</td>
+                <td>87.4 <span class="ci">&plusmn; 13.2</span></td>
+                <td>87.8 <span class="ci">&plusmn; 13.6</span></td>
+                <td>0.009 <span class="ci">&plusmn; 0.008</span></td>
+                <td>0.59 <span class="ci">&plusmn; 0.19</span></td>
+              </tr>
+              <tr>
+                <td>3&times;4</td>
+                <td>84.4 <span class="ci">&plusmn; 15.2</span></td>
+                <td>86.2 <span class="ci">&plusmn; 16.0</span></td>
+                <td>0.038 <span class="ci">&plusmn; 0.027</span></td>
+                <td>0.62 <span class="ci">&plusmn; 0.21</span></td>
+              </tr>
+              <tr>
+                <td>6&times;8</td>
+                <td>0.5 <span class="ci">&plusmn; 0.6</span></td>
+                <td>0.5 <span class="ci">&plusmn; 0.6</span></td>
+                <td>0.033 <span class="ci">&plusmn; 0.047</span></td>
+                <td>197.9 <span class="ci">&plusmn; 165.2</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mech-split" style="margin-top: 20px;">
+          <div class="fig-frame">
+            <img src="static/img/fig_rnm_grids.webp" width="1050" height="818" alt="Five RNM grid resolutions (1x1, 2x2, 2x4, 3x4, 6x8) partitioning the same eye-in-hand camera frame into 1 to 48 nearness values, with the nominal 2x2 WS-PPO grid highlighted.">
+            <p class="fig-caption">Five RNM grid resolutions on the same eye-in-hand camera frame. Numbers report the maximum nearness per region, the bottom grey band marks excluded gripper rows, and the green border highlights the nominal 2&times;2 WS-PPO grid.</p>
+          </div>
+          <div class="prose">
+            <p>On this task, 1&times;1 already detects nearby front posts and suffices to separate high and low entry paths, but a single scalar discards horizontal and vertical obstacle direction.</p>
+            <p>WS-PPO keeps 2&times;2 as the nominal grid because it preserves quadrant direction at comparable success (98.7% vs. 99.7%). Finer grids (2&times;4 to 6&times;8) expand the observation from 16 to 60 dimensions, lowering approach success within the fixed 5M-step budget while hits per episode remain low.</p>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 </section>
@@ -601,7 +667,7 @@
     <div class="robust-stack">
       <div class="fig-frame">
         <img src="static/img/fig_q3_robustness.webp" width="2400" height="771" alt="Four-panel robustness plot showing WS-PPO collision-free success across denser side/rear posts, shifted front posts, uniform RNM depth noise, and blanked depth holes." loading="lazy">
-        <p class="fig-caption">WS-PPO holds 98.3&ndash;98.8% collision-free success under denser side/rear posts (up to 7 posts at 1 cm gripper clearance) and 98.6&ndash;99.5% under up to &plusmn;10 mm uniform depth noise on the RNM input. Performance drops when front posts move +3 cm closer to the target (78.6%) or when 25% of RNM depth points are blanked (89.1%).</p>
+        <p class="fig-caption">WS-PPO holds 98.3&ndash;98.8% collision-free success under denser side/rear posts (up to 7 posts at 1 cm gripper clearance) and 98.6&ndash;99.5% under up to &plusmn;10 mm uniform depth noise on the RNM input. Performance drops when front posts move +3 cm closer to the target (78.6%) or when 25% of RNM depth points are blinded (89.1%).</p>
       </div>
 
       <div class="robust-bottom">
@@ -613,11 +679,12 @@
         <div class="prose">
           <h4 class="subhead">Tested boundaries and honest limitations</h4>
           <ul class="limits-list">
-            <li><strong>Simulation only:</strong> All evaluations run in Isaac Sim with a fixed target height; hardware transfer and real depth sensor artifacts remain future work.</li>
-            <li><strong>RNM noise scope:</strong> Uniform depth noise (&plusmn;1 to &plusmn;10 mm) perturbs only the RNM input while YOLO target depth stays clean, isolating obstacle-avoidance sensitivity rather than full real-camera robustness.</li>
-            <li><strong>Front-post geometry shift:</strong> Moving front posts +3 cm closer to the target reduces collision-free success to 78.6% as fingertip clearance drops and episodes passing below the post top rise from 0.8% to 8.3%.</li>
-            <li><strong>Depth blind spots:</strong> Blanking 25% of RNM map points lowers collision-free success to 89.1% and raises hits per episode from 0.017 to 0.840.</li>
-            <li><strong>Constraint satisfaction during training:</strong> Final training cost remains slightly above <em>d</em> = 0.1 as &lambda; is still rising at 5M steps, while deterministic evaluation reaches 0.017 hits/ep.</li>
+            <li><strong>Scope and baselines:</strong> All evaluations run on one UR10e positioning task with a fixed-height cylinder in simulation over three seeds, and every compared model stays within the PPO family without PID-Lagrangian controllers, non-Lagrangian safe RL, or motion planners.</li>
+            <li><strong>Training assumptions:</strong> The training reward uses simulator state and per-axis collision costs assume known enclosure bounds, so only the contact-force rule applies to unmodeled obstacles such as posts.</li>
+            <li><strong>Single-frame perception and blind spots:</strong> The RNM summarizes a single eye-in-hand depth frame without observation history, so overhead posts outside the camera view are not sensed directly, and blinding 25% of RNM depth points lowers collision-free success to 89.1% (0.840 hits/ep).</li>
+            <li><strong>Front-post geometry shift:</strong> Moving front posts +3 cm toward the target drops collision-free success to 78.6% because the fixed approach arc narrows median fingertip clearance above the post top from 3.3 cm to 2.5 cm (below post top: 0.8% to 8.3%).</li>
+            <li><strong>RNM-only depth noise and physical transfer:</strong> Depth noise (&plusmn;1 to &plusmn;10 mm) perturbs only the RNM input while YOLO target observations remain clean. Physical robot tests with a real depth camera, wider post randomization, and short observation history remain future work.</li>
+            <li><strong>Training constraint satisfaction:</strong> Over the final 20 updates, training cost averages 0.44 contact steps per episode against <em>d</em> = 0.1 while &lambda; is still rising, so strict constraint satisfaction during training is not guaranteed (deterministic evaluation reaches 0.017 hits/ep).</li>
           </ul>
         </div>
       </div>
