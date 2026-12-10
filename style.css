@@ -590,15 +590,41 @@ input:focus-visible {
   color: var(--ink-soft);
 }
 
-.formula-box {
-  background: var(--surface);
-  border-left: 3px solid var(--accent);
-  padding: 12px 16px;
-  border-radius: 0 6px 6px 0;
-  margin: 14px 0 18px;
-  font-size: 0.95rem;
-  color: var(--ink);
+.eq {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 6px 16px 12px;
+  margin: 12px 0 16px;
   overflow-x: auto;
+}
+
+.eq math[display="block"] {
+  margin: 10px 0;
+  font-size: 1.12rem;
+}
+
+.eq mtext {
+  white-space: nowrap;
+}
+
+.eq-where {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.eq-where dt {
+  text-align: right;
+}
+
+.eq-where dd {
+  margin: 0;
 }
 
 .slider-row {
@@ -657,7 +683,7 @@ input:focus-visible {
 
 .two-col-eq {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 20px;
   margin-top: 20px;
 }
@@ -682,15 +708,6 @@ input:focus-visible {
   color: var(--ink-soft);
 }
 
-.eq-card .math-line {
-  background: #fff;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  padding: 10px 12px;
-  font-size: 0.9rem;
-  color: var(--ink);
-  overflow-x: auto;
-}
 
 /* Precision Data Tables */
 .table-wrap {
@@ -1019,6 +1036,15 @@ input:focus-visible {
   }
   .method-block {
     padding: 16px;
+  }
+  .eq-card {
+    padding: 14px 12px;
+  }
+  .eq {
+    padding: 4px 8px 10px;
+  }
+  .eq math[display="block"] {
+    font-size: 0.82rem;
   }
 }
 
