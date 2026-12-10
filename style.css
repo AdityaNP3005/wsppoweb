@@ -619,6 +619,39 @@ input:focus-visible {
   color: var(--ink-soft);
 }
 
+.eq-rnm {
+  margin-top: 20px;
+}
+
+.eq-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr) minmax(0, 0.85fr);
+  gap: 12px;
+  padding: 10px 0 4px;
+}
+
+.eq-step {
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 10px 12px 4px;
+  overflow-x: auto;
+}
+
+.eq-step-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.eq-step math[display="block"] {
+  font-size: 1.1rem;
+  margin: 14px 0;
+}
+
+.eq-where.cols2 {
+  grid-template-columns: max-content 1fr max-content 1fr;
+}
+
 .eq-where dt {
   text-align: right;
 }
@@ -1012,6 +1045,13 @@ input:focus-visible {
   }
   .rnm-canvas-wrap {
     max-width: 340px;
+  }
+  .eq-steps,
+  .eq-where.cols2 {
+    grid-template-columns: 1fr;
+  }
+  .eq-where.cols2 {
+    grid-template-columns: max-content 1fr;
   }
 }
 
