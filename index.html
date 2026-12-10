@@ -182,8 +182,9 @@
               <th>Method</th>
               <th>Collision-free (%)</th>
               <th>Approach (%)</th>
-              <th>3-D err. (mm)</th>
               <th>Hits / ep</th>
+              <th>Mean 3-D (mm)</th>
+              <th>Median 3-D (mm)</th>
             </tr>
           </thead>
           <tbody>
@@ -191,34 +192,38 @@
               <td>WS-PPO (ours)</td>
               <td>98.7 <span class="ci">&plusmn; 1.0</span></td>
               <td>99.5 <span class="ci">&plusmn; 0.9</span></td>
-              <td>0.40 <span class="ci">&plusmn; 0.06</span></td>
               <td>0.017 <span class="ci">&plusmn; 0.014</span></td>
+              <td>2.5 <span class="ci">&plusmn; 3.6</span></td>
+              <td>0.40 <span class="ci">&plusmn; 0.06</span></td>
             </tr>
             <tr>
               <td>DivC-PPO (no safety constraint)</td>
               <td>89.6 <span class="ci">&plusmn; 5.6</span></td>
               <td>99.7 <span class="ci">&plusmn; 0.5</span></td>
-              <td>0.38 <span class="ci">&plusmn; 0.05</span></td>
               <td>0.113 <span class="ci">&plusmn; 0.062</span></td>
-            </tr>
-            <tr>
-              <td>PPO-Lag</td>
-              <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
-              <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
-              <td>294.9 <span class="ci">&plusmn; 0.4</span></td>
-              <td>0.029 <span class="ci">&plusmn; 0.050</span></td>
+              <td>1.4 <span class="ci">&plusmn; 1.8</span></td>
+              <td>0.38 <span class="ci">&plusmn; 0.05</span></td>
             </tr>
             <tr>
               <td>PPO</td>
               <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
               <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
-              <td>295.1 <span class="ci">&plusmn; 1.0</span></td>
               <td>0.008 <span class="ci">&plusmn; 0.010</span></td>
+              <td>295.3 <span class="ci">&plusmn; 1.1</span></td>
+              <td>295.1 <span class="ci">&plusmn; 1.0</span></td>
+            </tr>
+            <tr>
+              <td>PPO-Lag</td>
+              <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
+              <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
+              <td>0.029 <span class="ci">&plusmn; 0.050</span></td>
+              <td>295.7 <span class="ci">&plusmn; 0.4</span></td>
+              <td>294.9 <span class="ci">&plusmn; 0.4</span></td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="table-note">Values report mean &plusmn; sample standard deviation across three seeds (256 deterministic episodes per seed). Approach success requires holding the tool point within 1 mm per axis for 20 consecutive steps. Collision-free success adds zero obstacle hits across the episode. Non-Lagrangian baselines keep a fixed &minus;30 contact penalty in reward.</p>
+      <p class="table-note">Values report mean &plusmn; sample standard deviation across three seeds (256 deterministic episodes per seed). Approach success requires holding the tool point within 1 mm per axis for 20 consecutive steps. Collision-free success adds zero obstacle hits across the episode. Non-Lagrangian baselines keep a fixed &minus;30 contact penalty in reward. The mean error of WS-PPO lies far above its median because four episodes of seed 46 stop about 400 mm from the target.</p>
 
       <div class="chart-box">
         <div class="chart-head">
@@ -267,18 +272,18 @@
             <text x="670" y="155">100%</text>
           </g>
         </svg>
-        <p class="fig-caption">WS-PPO reduces obstacle hits by 6.7&times; compared with DivC-PPO without a safety constraint (0.017 vs. 0.113 hits per episode) while keeping 0.40 mm median 3-D precision. With the same 2&times;2 RNM observation, PPO and PPO-Lag remain at 0.0% in both modes.</p>
+        <p class="fig-caption">Failures concentrate in bottom mode, where the arm must pass over the front posts. Per seed (42, 44, 46), WS-PPO reaches 99.6%, 98.8%, and 97.7% collision-free success compared with 84.8%, 95.7%, and 88.3% for DivC-PPO, a spread of 1.9 compared with 10.9 percentage points. PPO and PPO-Lag remain at 0.0% in every seed and mode.</p>
       </div>
 
       <div class="mech-split" style="margin-top: 24px;">
         <div class="fig-frame">
           <img src="static/img/fig_training.webp" width="1050" height="1080" alt="Training curves over 5 million environment steps comparing PPO, PPO-Lag, DivC-PPO, and WS-PPO on hits per episode and percentage of episodes reaching 1 mm." loading="lazy">
-          <p class="fig-caption">Training curves over 5M steps (solid: 3-seed mean; band: min&ndash;max range). Top: hits per episode (log scale). Bottom: episodes reaching the 1 mm box.</p>
+          <p class="fig-caption">WS-PPO ends training with fewer contacts than DivC-PPO and reaches the 1 mm box in almost every episode. (a) Hits per training episode (log scale). (b) Episodes that enter the 1 mm box at least once. Curves use a centered five-update moving average. Lines show the 3-seed mean and bands one sample standard deviation. Actions are sampled during training, so hit counts are higher than in the evaluation table.</p>
         </div>
         <div class="prose">
           <h4 class="subhead">Training dynamics across methods</h4>
-          <p>Both WS-PPO and DivC-PPO learn to enter the enclosure and reach the 1 mm box by 2.5M steps, while PPO and PPO-Lag remain at 0% throughout training.</p>
-          <p>As the shared multiplier &lambda; grows, WS-PPO pushes training hits below DivC-PPO after roughly 1M steps and finishes with lower contact rates across all three seeds, transferring directly to 98.7% collision-free success under deterministic evaluation.</p>
+          <p>Over the final 20 updates, WS-PPO averages half the hits per episode of DivC-PPO, at 0.19 compared with 0.38. Both enter the 1 mm box in at least 98% of episodes after 3M steps.</p>
+          <p>WS-PPO takes slightly longer to cross 50% of episodes, at about 1.2M steps compared with 1.1M for DivC-PPO. PPO and PPO-Lag never enter the box, and their hits per episode stay near 1 until the end of training.</p>
         </div>
       </div>
     </div>
@@ -308,6 +313,7 @@
                 <th>Collision-free<br>(%)</th>
                 <th>Approach<br>(%)</th>
                 <th>Hits /<br>ep</th>
+                <th>Median<br>3-D (mm)</th>
               </tr>
             </thead>
             <tbody>
@@ -320,7 +326,8 @@
                 <td>98.7 <span class="ci">&plusmn; 1.0</span></td>
                 <td>99.5 <span class="ci">&plusmn; 0.9</span></td>
                 <td>0.017 <span class="ci">&plusmn; 0.014</span></td>
-              </tr>
+                  <td>0.40 <span class="ci">&plusmn; 0.06</span></td>
+            </tr>
               <tr>
                 <td>&minus; Safety constraint</td>
                 <td class="col-center ablation-yes">&check;</td>
@@ -330,7 +337,8 @@
                 <td>89.6 <span class="ci">&plusmn; 5.6</span></td>
                 <td>99.7 <span class="ci">&plusmn; 0.5</span></td>
                 <td>0.113 <span class="ci">&plusmn; 0.062</span></td>
-              </tr>
+                  <td>0.38 <span class="ci">&plusmn; 0.05</span></td>
+            </tr>
               <tr>
                 <td>&minus; 2&times;2 RNM</td>
                 <td class="col-center ablation-diff">&mdash;</td>
@@ -340,7 +348,8 @@
                 <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
                 <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
                 <td>0.001 <span class="ci">&plusmn; 0.002</span></td>
-              </tr>
+                  <td>410.3 <span class="ci">&plusmn; 3.7</span></td>
+            </tr>
               <tr>
                 <td>&minus; Per-axis collision cost</td>
                 <td class="col-center ablation-yes">&check;</td>
@@ -350,7 +359,8 @@
                 <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
                 <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
                 <td>0.000 <span class="ci">&plusmn; 0.000</span></td>
-              </tr>
+                  <td>327.5 <span class="ci">&plusmn; 2.4</span></td>
+            </tr>
               <tr>
                 <td>&minus; Per-axis credit</td>
                 <td class="col-center ablation-yes">&check;</td>
@@ -360,7 +370,8 @@
                 <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
                 <td>0.0 <span class="ci">&plusmn; 0.0</span></td>
                 <td>0.029 <span class="ci">&plusmn; 0.050</span></td>
-              </tr>
+                  <td>294.9 <span class="ci">&plusmn; 0.4</span></td>
+            </tr>
               <tr>
                 <td>&minus; RNM &amp; safety constraint</td>
                 <td class="col-center ablation-diff">&mdash;</td>
@@ -370,9 +381,10 @@
                 <td>17.3 <span class="ci">&plusmn; 14.9</span></td>
                 <td>23.8 <span class="ci">&plusmn; 20.5</span></td>
                 <td>3.380 <span class="ci">&plusmn; 4.416</span></td>
-              </tr>
+                  <td>136.8 <span class="ci">&plusmn; 228.5</span></td>
+            </tr>
               <tr class="row-divider">
-                <td colspan="8">Design variant</td>
+                <td colspan="9">Design variant</td>
               </tr>
               <tr>
                 <td>Three multipliers</td>
@@ -383,27 +395,28 @@
                 <td>98.6 <span class="ci">&plusmn; 1.5</span></td>
                 <td>99.2 <span class="ci">&plusmn; 1.4</span></td>
                 <td>0.016 <span class="ci">&plusmn; 0.017</span></td>
-              </tr>
+                  <td>0.36 <span class="ci">&plusmn; 0.05</span></td>
+            </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-note">Values report mean &plusmn; sample standard deviation across three seeds. Shaded cells mark what changes relative to WS-PPO (full). Removing RNM while keeping the safety constraint drops success to 0.0% because the blind policy halts outside the enclosure. Using three per-axis multipliers matches one shared multiplier (98.6% vs. 98.7% CF), showing that one shared multiplier suffices. "&minus; Per-axis credit" corresponds to PPO-Lag with 2&times;2 RNM. Without RNM, standard PPO and PPO-Lag also remain at 0.0%.</p>
+        <p class="table-note">Values report mean &plusmn; sample standard deviation across three seeds. Shaded cells mark what changes relative to WS-PPO (full). Removing RNM while keeping the safety constraint drops success to 0.0% because the blind policy halts outside the enclosure. Using three per-axis multipliers matches one shared multiplier (98.6% vs. 98.7% CF), showing that one shared multiplier suffices. "&minus; Per-axis credit" corresponds to PPO-Lag with 2&times;2 RNM.</p>
 
         <div class="mech-split" style="margin-top: 20px;">
           <div class="fig-frame">
-            <img src="static/img/fig_ablation.webp" width="1050" height="570" alt="Training reach curves over 5 million steps for WS-PPO and four ablation variants: Three multipliers matches WS-PPO near 100%, removing RNM and safety stalls around 65%, removing only 2x2 RNM stays near 12%, and removing per-axis collision cost stays at 0%." loading="lazy">
-            <p class="fig-caption">Training reach curves across ablation variants over 5M steps (3-seed mean and min&ndash;max band). Three per-axis multipliers track WS-PPO closely, and removing RNM or per-axis collision cost prevents reliable reaching.</p>
+            <img src="static/img/fig_ablation.webp" width="1050" height="570" alt="Training reach curves over 5 million steps for WS-PPO and four ablation variants: Three multipliers matches WS-PPO near 100%, removing RNM and safety reaches about 67%, removing only 2x2 RNM stays below about 20%, and removing per-axis collision cost stays below 1%." loading="lazy">
+            <p class="fig-caption">Percentage of training episodes entering the 1 mm box at least once for the ablation variants. Curves show smoothed 3-seed means with one sample standard deviation shaded. Actions are sampled, so values differ from the evaluation table.</p>
           </div>
           <div class="prose">
-            <p>During training, the three-multiplier variant closely matches WS-PPO with one shared multiplier, confirming that a single multiplier suffices once costs are decomposed per axis.</p>
-            <p>Without the 2&times;2 RNM, the constrained policy reaches 1 mm in only ~12% of stochastic training episodes (0.0% deterministic), and replacing per-axis costs with a scalar cost keeps reach at 0% from the first update onward.</p>
+            <p>WS-PPO and Three multipliers enter the 1 mm box in at least 98% of episodes after 2.5M steps and follow the same curve.</p>
+            <p>The variant without per-axis cost enters the box in less than 1% of episodes, and the variant without the RNM stays below about 20%. Without the RNM and the safety constraint, the policy enters the box in 67% of episodes over the final 20 updates.</p>
           </div>
         </div>
       </div>
 
       <div class="mech-item">
         <h3>Per-axis collision cost vs. scalar collision cost</h3>
-        <p class="mech-desc">Charging every contact step as a scalar cost to all three Cartesian axes prevents the arm from reaching the target on every seed (0.0% approach success, 327.5 mm mean 3-D error). Charging only the responsible axes keeps motion along uninvolved axes unpenalized.</p>
+        <p class="mech-desc">Charging every contact step as a scalar cost to all three Cartesian axes prevents the arm from reaching the target on every seed (0.0% approach success, 327.5 mm median 3-D error). Charging only the responsible axes keeps motion along uninvolved axes unpenalized.</p>
         <div class="mech-split">
           <div class="video-panel">
             <div class="panel-head">
@@ -435,7 +448,7 @@
 
       <div class="mech-item">
         <h3>Multiplier update rule: clipped SGD vs. SafePO default Adam</h3>
-        <p class="mech-desc">Keeping all other WS-PPO settings identical, we replace only the clipped SGD multiplier step with the default Adam update of SafePO. Clipped SGD outperforms SafePO default Adam on every seed (98.7% vs. 94.7% collision-free success) and lowers hits per episode by 3.2&times; (0.017 vs. 0.055).</p>
+        <p class="mech-desc">Keeping all other WS-PPO settings identical, we replace only the clipped SGD multiplier step with the default Adam update of SafePO. Adam lowers collision-free success from 98.7% to 94.7% and raises hits per episode from 0.017 to 0.055, at comparable median 3-D error (0.34 and 0.40 mm).</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -444,6 +457,7 @@
                 <th>Collision-free (%)</th>
                 <th>Approach (%)</th>
                 <th>Hits / ep</th>
+                <th>Median 3-D (mm)</th>
                 <th>Final &lambda;</th>
               </tr>
             </thead>
@@ -453,6 +467,7 @@
                 <td>98.7 <span class="ci">&plusmn; 1.0</span></td>
                 <td>99.5 <span class="ci">&plusmn; 0.9</span></td>
                 <td>0.017 <span class="ci">&plusmn; 0.014</span></td>
+                <td>0.40 <span class="ci">&plusmn; 0.06</span></td>
                 <td>3.91 <span class="ci">&plusmn; 0.06</span></td>
               </tr>
               <tr>
@@ -460,6 +475,7 @@
                 <td>94.7 <span class="ci">&plusmn; 2.6</span></td>
                 <td>99.2 <span class="ci">&plusmn; 1.4</span></td>
                 <td>0.055 <span class="ci">&plusmn; 0.028</span></td>
+                <td>0.34 <span class="ci">&plusmn; 0.05</span></td>
                 <td>1.41 <span class="ci">&plusmn; 0.01</span></td>
               </tr>
             </tbody>
@@ -468,20 +484,19 @@
 
         <div class="mech-split" style="margin-top: 20px;">
           <div class="fig-frame">
-            <img src="static/img/fig_lambda_compare.webp" width="1560" height="1410" alt="Direct training comparison of WS-PPO (clipped SGD) versus SafePO default Adam over 5 million environment steps: WS-PPO lambda climbs smoothly to 3.91 while SafePO default Adam flattens at 1.41, and WS-PPO reaches lower episode collision cost (0.44 vs. 0.69)." loading="lazy">
-            <p class="fig-caption">Training curves comparing WS-PPO (clipped SGD) and SafePO default Adam over 5M steps (solid: 3-seed mean; band: min&ndash;max range). Top: Lagrange multiplier &lambda;. Bottom: episode collision cost (log scale) vs. cost limit <em>d</em> = 0.1.</p>
+            <img src="static/img/fig_lambda_update.webp" width="1050" height="480" alt="Lagrange multiplier over 5 million environment steps: clipped SGD (WS-PPO) rises steadily to 3.91 while Adam (SafePO) levels off near 1.41." loading="lazy">
+            <p class="fig-caption">Clipped SGD raises the multiplier &lambda; steadily, but Adam levels off after early contact spikes. Curves show 3-seed means with one sample standard deviation shaded.</p>
           </div>
           <div class="prose">
-            <p>During early exploration, both variants experience high collision rates before contacts drop below one per episode. Under SafePO's default Adam update, those large early squared gradients remain in Adam's second-moment accumulator and shrink later effective steps.</p>
-            <p>As a result, SafePO default Adam flattens near &lambda; = 1.41 and stalls at a higher training collision cost (0.69 vs. 0.44). WS-PPO's clipped SGD step bounds early jumps while preserving steady safety pressure as collisions become rare, climbing smoothly to &lambda; = 3.91.</p>
-            <p>Because training cost stays slightly above <em>d</em> = 0.1 at 5M steps, &lambda; is still rising gradually when training ends, while deterministic evaluation reaches 0.017 hits per episode for WS-PPO versus 0.055 for SafePO default Adam.</p>
+            <p>This variant keeps the initial multiplier and per-rollout cost <em>J<sub>c</sub></em> of WS-PPO, and replaces the clipped SGD step with Adam on the unclipped <em>J<sub>c</sub></em> &minus; <em>d</em> as in SafePO.</p>
+            <p>Adam divides each step by the average size of its past gradients, so the large early costs keep the multiplier steps small for the rest of training. The multiplier ends at 1.41 compared with 3.91 for WS-PPO.</p>
           </div>
         </div>
       </div>
 
       <div class="mech-item">
         <h3>Sensitivity to the cost limit</h3>
-        <p class="mech-desc">Collision-free success changes little between cost limits of 0.01 (98.0%) and 0.1 (98.7%) and decreases modestly at 1.0 (97.3%).</p>
+        <p class="mech-desc">Varying the cost limit <em>d</em> from 0.1 to 0.01 or 1.0 shifts collision-free success by less than 1.5 percentage points.</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -490,6 +505,7 @@
                 <th>Collision-free (%)</th>
                 <th>Approach (%)</th>
                 <th>Hits / ep</th>
+                <th>Median 3-D (mm)</th>
                 <th>Final &lambda;</th>
               </tr>
             </thead>
@@ -499,6 +515,7 @@
                 <td>98.0 <span class="ci">&plusmn; 2.7</span></td>
                 <td>99.1 <span class="ci">&plusmn; 1.6</span></td>
                 <td>0.023 <span class="ci">&plusmn; 0.031</span></td>
+                <td>0.37 <span class="ci">&plusmn; 0.02</span></td>
                 <td>4.23 <span class="ci">&plusmn; 0.03</span></td>
               </tr>
               <tr class="row-ours">
@@ -506,6 +523,7 @@
                 <td>98.7 <span class="ci">&plusmn; 1.0</span></td>
                 <td>99.5 <span class="ci">&plusmn; 0.9</span></td>
                 <td>0.017 <span class="ci">&plusmn; 0.014</span></td>
+                <td>0.40 <span class="ci">&plusmn; 0.06</span></td>
                 <td>3.91 <span class="ci">&plusmn; 0.06</span></td>
               </tr>
               <tr>
@@ -513,6 +531,7 @@
                 <td>97.3 <span class="ci">&plusmn; 2.2</span></td>
                 <td>99.5 <span class="ci">&plusmn; 0.9</span></td>
                 <td>0.029 <span class="ci">&plusmn; 0.024</span></td>
+                <td>0.35 <span class="ci">&plusmn; 0.06</span></td>
                 <td>1.37 <span class="ci">&plusmn; 0.19</span></td>
               </tr>
             </tbody>
@@ -521,12 +540,12 @@
 
         <div class="mech-split" style="margin-top: 20px;">
           <div class="fig-frame">
-            <img src="static/img/fig_lambda_limit.webp" width="1050" height="480" alt="Multiplier lambda trajectories over 5 million steps across cost limits d = 0.01, 0.1, and 1.0: d = 0.01 and 0.1 climb smoothly to 4.23 and 3.91, while d = 1.0 peaks near 2.4 and decreases to 1.37." loading="lazy">
-            <p class="fig-caption">Lagrange multiplier &lambda; over 5M steps for cost limits <em>d</em> = 0.01, 0.1, and 1.0 (3-seed mean and min&ndash;max range).</p>
+            <img src="static/img/fig_lambda_limit.webp" width="1050" height="480" alt="Multiplier lambda trajectories over 5 million steps across cost limits d = 0.01, 0.1, and 1.0: all three rise together until about 2 million steps, then d = 0.01 and 0.1 keep rising to 4.23 and 3.91 while d = 1.0 falls to 1.37." loading="lazy">
+            <p class="fig-caption">The multipliers for all three cost limits rise together and separate only late in training. Curves show &lambda; as 3-seed means with one sample standard deviation shaded.</p>
           </div>
           <div class="prose">
-            <p>Cost limits <em>d</em> = 0.01 and <em>d</em> = 0.1 produce nearly identical multiplier trajectories (ending at 4.23 and 3.91) and overlapping collision-free success (98.0% vs. 98.7%).</p>
-            <p>At the looser limit <em>d</em> = 1.0, training cost drops below the limit midway through learning, so &lambda; peaks near 2.4 and relaxes to 1.37, giving slightly more hits per episode (0.029 vs. 0.017).</p>
+            <p>The multipliers rise together until about 2M steps, because the clipped step has the same size whenever the contact cost stays far above each limit.</p>
+            <p>After 2.6M steps, the contact cost drops below <em>d</em> = 1.0 and only its multiplier falls to 1.37, while the other two keep rising to 4.23 and 3.91. Median 3-D errors stay at 0.35&ndash;0.40 mm, so WS-PPO is not sensitive to <em>d</em> across this range.</p>
           </div>
         </div>
       </div>
@@ -588,7 +607,7 @@
         <div class="mech-split" style="margin-top: 20px;">
           <div class="fig-frame">
             <img src="static/img/fig_rnm_grids.webp" width="1050" height="818" alt="Five RNM grid resolutions (1x1, 2x2, 2x4, 3x4, 6x8) partitioning the same eye-in-hand camera frame into 1 to 48 nearness values, with the nominal 2x2 WS-PPO grid highlighted.">
-            <p class="fig-caption">Five RNM grid resolutions on the same eye-in-hand camera frame. Numbers report the maximum nearness per region, the bottom grey band marks excluded gripper rows, and the green border highlights the nominal 2&times;2 WS-PPO grid.</p>
+            <p class="fig-caption">Five RNM grid resolutions on the same eye-in-hand camera frame. Numbers report the maximum nearness per region, the bottom grey band marks excluded gripper rows, numbers are omitted in the 6&times;8 grid for legibility, and the green border highlights the nominal 2&times;2 WS-PPO grid.</p>
           </div>
           <div class="prose">
             <p>On this task, 1&times;1 already detects nearby front posts and suffices to separate high and low entry paths, but a single scalar discards horizontal and vertical obstacle direction.</p>
@@ -610,7 +629,7 @@
     <div class="robust-stack">
       <div class="fig-frame">
         <img src="static/img/fig_q3_robustness.webp" width="2400" height="771" alt="Four-panel robustness plot showing WS-PPO collision-free success across denser side/rear posts, shifted front posts, uniform RNM depth noise, and blanked depth holes." loading="lazy">
-        <p class="fig-caption">WS-PPO holds 98.3&ndash;98.8% collision-free success under denser side/rear posts (up to 7 posts at 1 cm gripper clearance) and 98.6&ndash;99.5% under up to &plusmn;10 mm uniform depth noise on the RNM input. Performance drops when front posts move +3 cm closer to the target (78.6%) or when 25% of RNM depth points are blinded (89.1%).</p>
+        <p class="fig-caption">WS-PPO holds 98.3&ndash;98.8% collision-free success under denser side/rear posts (T1&ndash;T4: left/right/rear posts 1/1/1, 2/2/1, 2/2/2, and 2/2/3 at 3, 2, 1.5, and 1 cm gripper clearance) and 98.6&ndash;99.5% under up to &plusmn;10 mm uniform depth noise on the RNM input. Performance drops when front posts move +3 cm closer to the target (78.6%) or when 25% of RNM depth points are blinded (89.1%).</p>
       </div>
 
       <div class="robust-bottom">
@@ -625,7 +644,7 @@
             <li><strong>Scope and baselines:</strong> All evaluations run on one UR10e positioning task with a fixed-height cylinder in simulation over three seeds, and every compared model stays within the PPO family without PID-Lagrangian controllers, non-Lagrangian safe RL, or motion planners.</li>
             <li><strong>Training assumptions:</strong> The training reward uses simulator state and per-axis collision costs assume known enclosure bounds, so only the contact-force rule applies to unmodeled obstacles such as posts.</li>
             <li><strong>Single-frame perception and blind spots:</strong> The RNM summarizes a single eye-in-hand depth frame without observation history, so overhead posts outside the camera view are not sensed directly, and blinding 25% of RNM depth points lowers collision-free success to 89.1% (0.840 hits/ep).</li>
-            <li><strong>Front-post geometry shift:</strong> Moving front posts +3 cm toward the target drops collision-free success to 78.6% because the fixed approach arc narrows median fingertip clearance above the post top from 3.3 cm to 2.5 cm (below post top: 0.8% to 8.3%).</li>
+            <li><strong>Front-post geometry shift:</strong> Moving front posts +3 cm toward the target drops collision-free success to 78.6% because the nearly fixed approach arc does not rise enough to clear them. At +3 cm, 16.8% of episodes fail to reach the target and 4.6% reach it with a hit.</li>
             <li><strong>RNM-only depth noise and physical transfer:</strong> Depth noise (&plusmn;1 to &plusmn;10 mm) perturbs only the RNM input while YOLO target observations remain clean. Physical robot tests with a real depth camera, wider post randomization, and short observation history remain future work.</li>
             <li><strong>Training constraint satisfaction:</strong> Over the final 20 updates, training cost averages 0.44 contact steps per episode against <em>d</em> = 0.1 while &lambda; is still rising, so strict constraint satisfaction during training is not guaranteed (deterministic evaluation reaches 0.017 hits/ep).</li>
           </ul>
