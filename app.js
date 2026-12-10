@@ -169,45 +169,6 @@
     mechVids.forEach((v) => vio.observe(v));
   }
 
-  /* ── Interactive 2x2 Region Nearness Map (RNM) Explorer ── */
-  const dReach = 0.21;
-  const lScale = 0.20;
-  const rnmSliders = [
-    document.getElementById("rnm-d0"),
-    document.getElementById("rnm-d1"),
-    document.getElementById("rnm-d2"),
-    document.getElementById("rnm-d3"),
-  ];
-
-  function closeness(distMeters) {
-    return Math.exp(-Math.max(0, distMeters - dReach) / lScale);
-  }
-
-  function updateRNM() {
-    rnmSliders.forEach((slider, idx) => {
-      if (!slider) return;
-      const cm = Number(slider.value);
-      const q = closeness(cm / 100);
-      const out = document.getElementById(`rnm-out-${idx}`);
-      const cell = document.getElementById(`rnm-cell-${idx}`);
-      const cellVal = document.getElementById(`rnm-val-${idx}`);
-      const vecVal = document.getElementById(`rnm-vec-${idx}`);
-      if (out) out.textContent = `${cm} cm, q = ${q.toFixed(2)}`;
-      if (cellVal) cellVal.textContent = q.toFixed(2);
-      if (vecVal) vecVal.textContent = q.toFixed(2);
-      if (cell) {
-        const alpha = (0.14 + 0.42 * q).toFixed(2);
-        cell.style.backgroundColor =
-          q >= 0.65
-            ? `rgba(217, 83, 30, ${alpha})`
-            : `rgba(15, 94, 156, ${alpha})`;
-      }
-    });
-  }
-
-  rnmSliders.forEach((s) => s && s.addEventListener("input", updateRNM));
-  updateRNM();
-
   /* ── Copy BibTeX ── */
   const copyBtn = document.getElementById("copy-bib");
   if (copyBtn) {

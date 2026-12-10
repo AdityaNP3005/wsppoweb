@@ -70,29 +70,32 @@ def main() -> None:
                 page.screenshot(path=str(OUT / f"topmode-{width}.png"))
 
                 page.locator("#method").scroll_into_view_if_needed()
-                page.wait_for_timeout(200)
-                page.locator("#rnm-d0").fill("21")
-                page.locator("#rnm-d0").dispatch_event("input")
-                rnm_val = page.text_content("#rnm-vec-0")
+                page.wait_for_timeout(300)
                 page.screenshot(path=str(OUT / f"method-{width}.png"))
 
                 page.locator("#results").scroll_into_view_if_needed()
-                page.wait_for_timeout(200)
+                page.wait_for_timeout(300)
                 page.screenshot(path=str(OUT / f"results-{width}.png"))
 
                 page.locator("#ablation").scroll_into_view_if_needed()
-                page.wait_for_timeout(200)
+                page.wait_for_timeout(300)
                 page.screenshot(path=str(OUT / f"ablation-{width}.png"))
 
                 page.locator("#mechanism").scroll_into_view_if_needed()
-                page.wait_for_timeout(200)
+                page.wait_for_timeout(300)
                 page.screenshot(path=str(OUT / f"mechanism-{width}.png"))
 
                 page.locator("#robustness").scroll_into_view_if_needed()
-                page.wait_for_timeout(200)
+                page.wait_for_timeout(300)
                 page.screenshot(path=str(OUT / f"robustness-{width}.png"))
 
-                print(f'Interactive: topMode tag="{top_tag}", rnm@21cm="{rnm_val}"')
+                img_stats = page.evaluate(
+                    "() => Array.from(document.images).map(i => [i.getAttribute('src'), i.complete, i.naturalWidth])"
+                )
+                broken = [s for s in img_stats if not s[1] or s[2] == 0]
+                print(f'Interactive: topMode tag="{top_tag}", images={len(img_stats)}, broken={len(broken)}')
+                for b in broken:
+                    errors.append(f"broken img: {b}")
 
             print(f"{width}px: overflow={overflow}px, errors={len(errors)}")
             for err in errors:
