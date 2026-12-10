@@ -132,7 +132,7 @@
         <h4 class="subhead">Task overview and 2&times;2 Region Nearness Map (RNM)</h4>
         <div class="mech-split">
           <div class="fig-frame">
-            <img src="static/img/fig1_overview.webp" width="1600" height="1311" alt="Safe vision-guided positioning task and WS-PPO control loop in Isaac Sim, showing start pose outside the cluttered enclosure, collision-free hold at the target within 1 mm, and the eye-in-hand RGB-D loop with YOLO11n and a 2x2 RNM.">
+            <img src="static/img/fig1_overview.webp?v=2" width="1600" height="1448" alt="Safe vision-guided positioning task and WS-PPO control loop in Isaac Sim, showing start pose outside the cluttered enclosure, collision-free hold at the target within 1 mm, and the eye-in-hand RGB-D loop with YOLO11n and a 2x2 RNM.">
             <p class="fig-caption">Safe vision-guided positioning task and WS-PPO control loop in Isaac Sim. Using eye-in-hand YOLO11n detections and a 2&times;2 RNM (bottom), WS-PPO guides the arm from outside the enclosure (top left) past posts to the target (top right).</p>
           </div>
           <div class="prose">
@@ -148,7 +148,7 @@
       <div class="method-block">
         <h4 class="subhead">WS-PPO training architecture</h4>
         <div class="fig-frame">
-          <img src="static/img/fig2_architecture.webp" width="1800" height="645" alt="Overview of WS-PPO training across rollout and policy update: eye-in-hand RGB-D features and proprioception form the 16-D observation feeding the actor and separate reward and cost critics, contacts produce per-axis collision costs, and a clipped SGD update adjusts lambda before per-axis advantage mixing and PPO updates.">
+          <img src="static/img/fig2_architecture.webp?v=2" width="1800" height="730" alt="Overview of WS-PPO training across rollout and policy update: eye-in-hand RGB-D features and proprioception form the 16-D observation feeding the actor and separate reward and cost critics, contacts produce per-axis collision costs, and a clipped SGD update adjusts lambda before per-axis advantage mixing and PPO updates.">
           <p class="fig-caption">Overview of WS-PPO training across rollout and policy update. During rollout (top), eye-in-hand RGB-D features and proprioception form <em>o<sub>t</sub></em>, and contacts produce per-axis collision costs. During optimization (bottom), clipped SGD updates &lambda; before per-axis advantage mixing and PPO updates.</p>
         </div>
 
