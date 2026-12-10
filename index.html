@@ -415,7 +415,6 @@
 
       <div class="mech-item">
         <h3>Per-axis collision cost vs. scalar collision cost</h3>
-        <p class="mech-desc">Charging every contact step as a scalar cost to all three Cartesian axes prevents the arm from reaching the target on every seed (0.0% approach success, 327.5 mm median 3-D error). Charging only the responsible axes keeps motion along uninvolved axes unpenalized.</p>
         <div class="mech-split">
           <div class="video-panel">
             <div class="panel-head">
@@ -426,6 +425,9 @@
               <video class="auto-vis" src="static/video/q2d_scalar_wide.webm" poster="static/img/q2d_scalar_wide_poster.webp" muted loop playsinline preload="none" aria-label="Scalar collision cost variant stalling outside the enclosure"></video>
             </div>
             <div class="panel-foot">With every contact charged to X, Y, and Z alike, the arm stops outside the enclosure instead of entering.</div>
+          </div>
+          <div class="prose">
+            <p>Charging every contact step as a scalar cost to all three Cartesian axes prevents the arm from reaching the target on every seed (0.0% approach success, 327.5 mm median 3-D error). Charging only the responsible axes keeps motion along uninvolved axes unpenalized.</p>
           </div>
         </div>
       </div>
