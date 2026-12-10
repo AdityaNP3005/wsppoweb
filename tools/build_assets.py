@@ -36,7 +36,6 @@ CLIPS = [
 
 PAPER_FIGS = {
     "fig_q3_robustness": (FIGS_SRC / "fig_q3_robustness.pdf", 2400),
-    "fig_q3_trajectory": (FIGS_SRC / "fig_q3_trajectory.pdf", 1800),
 }
 
 

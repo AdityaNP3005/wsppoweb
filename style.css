@@ -458,7 +458,6 @@ input:focus-visible {
 .section-grid > *,
 .theatre-grid > *,
 .mech-grid > *,
-.robust-bottom > *,
 .rnm-lab > *,
 .two-col-eq > *,
 .wide-strip > * {
@@ -970,23 +969,8 @@ input:focus-visible {
   gap: 24px;
 }
 
-.robust-bottom {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 24px;
-  align-items: start;
-}
 
-.limits-list {
-  margin: 14px 0 0;
-  padding-left: 20px;
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-}
 
-.limits-list li {
-  margin-bottom: 8px;
-}
 
 /* BibTeX */
 .bib-wrap {
@@ -1036,7 +1020,6 @@ input:focus-visible {
   .two-col-eq,
   .mech-grid,
   .mech-split,
-  .robust-bottom,
   .wide-strip {
     grid-template-columns: 1fr;
   }
