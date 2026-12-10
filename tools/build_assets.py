@@ -34,9 +34,47 @@ CLIPS = [
     ("q2d_scalar_wide",    "Q2d_ws-ppo_scalar_2x2_seed42", "scene_wide", 2, 0, 115, (720, 405), 60),
 ]
 
-PAPER_FIGS = {
-    "fig_q3_robustness": (FIGS_SRC / "fig_q3_robustness.pdf", 2400),
-}
+PAPER_FIGS: dict[str, tuple[Path, int]] = {}
+
+# Robustness values (mean, sample std over seeds 42/44/46) copied from the paper tables IV-E.
+ROBUST = [
+    ("(a) Side and rear posts", "post level", ["nom.", "T1", "T2", "T3", "T4"],
+     [(98.7, 1.0), (98.7, 0.8), (98.4, 0.7), (98.8, 0.8), (98.3, 0.2)]),
+    ("(b) Front-post shift", "shift toward target (cm)", ["$-3$", "$-2$", "$-1$", "0", "+1", "+2", "+3"],
+     [(97.9, 2.7), (98.8, 2.0), (98.6, 1.8), (99.1, 0.6), (95.4, 1.0), (87.8, 1.8), (78.6, 2.3)]),
+    ("(c) Depth noise on RNM", "noise (mm)", ["0", "$\\pm$1", "$\\pm$2", "$\\pm$5", "$\\pm$10"],
+     [(98.7, 1.0), (98.6, 0.8), (99.1, 0.9), (99.0, 0.8), (99.5, 0.2)]),
+    ("(d) Blinded RNM points", "blinded points (%)", ["0", "5", "15", "25"],
+     [(98.7, 1.0), (97.3, 1.4), (93.5, 1.6), (89.1, 2.3)]),
+]
+
+
+def export_robustness() -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 9.5,
+                         "axes.edgecolor": "#52514e", "xtick.color": "#52514e", "ytick.color": "#52514e",
+                         "axes.spines.top": False, "axes.spines.right": False})
+    fig, axes = plt.subplots(1, 4, figsize=(7.16, 2.0), sharey=True)
+    for ax, (title, xlabel, ticks, vals) in zip(axes, ROBUST):
+        x = range(len(vals))
+        ax.errorbar(x, [v[0] for v in vals], yerr=[v[1] for v in vals], color="#1b7837", marker="o",
+                    markersize=3.5, linewidth=1.3, capsize=2)
+        ax.set_xticks(list(x), ticks)
+        ax.set_title(title, fontsize=9.5)
+        ax.set_xlabel(xlabel)
+        ax.set_ylim(70, 101)
+        ax.grid(axis="y", color="#e6ecf2", linewidth=0.6)
+    axes[0].set_ylabel("Collision-free success (%)")
+    fig.tight_layout(w_pad=0.6)
+    tmp = IMG / "fig_q3_robustness_tmp.png"
+    fig.savefig(tmp, dpi=330, facecolor="#ffffff")
+    plt.close(fig)
+    img = cv2.imread(str(tmp))
+    cv2.imwrite(str(IMG / "fig_q3_robustness.webp"), img, [cv2.IMWRITE_WEBP_QUALITY, 90])
+    tmp.unlink()
+    print(f"  figure fig_q3_robustness.webp ({img.shape[1]}x{img.shape[0]})")
 
 
 def find_mp4(run_dir: str, prefix: str) -> Path:
@@ -107,6 +145,7 @@ def main() -> None:
         export_clip(*clip)
     export_rnm_sample()
     export_figures()
+    export_robustness()
     print("Done.")
 
 

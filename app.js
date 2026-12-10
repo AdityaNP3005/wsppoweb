@@ -4,7 +4,7 @@
     bottom: {
       title: "WS-PPO (ours)",
       sub: "Clears the tall front posts and holds inside the 1 mm target box.",
-      tag: "0 hits (98.7% CF overall)",
+      tag: "0 hits, 98.7% collision-free overall",
       wide: "bottom_wsppo_wide",
       close: "bottom_wsppo_close",
       wrist: "bottom_wsppo_wrist",
@@ -12,7 +12,7 @@
     top: {
       title: "WS-PPO (ours)",
       sub: "Enters low beneath the hanging overhead posts and aligns to the target.",
-      tag: "100.0% CF (top mode)",
+      tag: "100.0% collision-free in top mode",
       wide: "top_wsppo_wide",
       close: "top_wsppo_close",
       wrist: "top_wsppo_wrist",
