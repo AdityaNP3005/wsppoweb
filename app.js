@@ -2,8 +2,6 @@
   /* ── Synchronized 3-View Hero Rollout Theatre (Wide | Close-up | Eye-in-hand) ── */
   const MODES = {
     bottom: {
-      caption:
-        "Bottom mode: two tall front posts stand behind the enclosure opening. WS-PPO clears both posts with 0 hits and holds inside the 1 mm target box.",
       title: "WS-PPO (ours)",
       sub: "Clears the tall front posts and holds inside the 1 mm target box.",
       tag: "0 hits (98.7% CF overall)",
@@ -12,8 +10,6 @@
       wrist: "bottom_wsppo_wrist",
     },
     top: {
-      caption:
-        "Top mode: hanging overhead posts block a high approach. WS-PPO enters low beneath the overhead posts and aligns to the target with 0 hits.",
       title: "WS-PPO (ours)",
       sub: "Enters low beneath the hanging overhead posts and aligns to the target.",
       tag: "100.0% CF (top mode)",
@@ -100,7 +96,6 @@
       b.classList.toggle("is-active", active);
       b.setAttribute("aria-pressed", String(active));
     });
-    document.getElementById("theatre-caption").textContent = m.caption;
     document.getElementById("top-title").textContent = m.title;
     document.getElementById("top-sub").textContent = m.sub;
     document.getElementById("top-tag").textContent = m.tag;

@@ -412,13 +412,6 @@ input:focus-visible {
   cursor: pointer;
 }
 
-.theatre-caption {
-  margin: 14px 0 0;
-  font-size: 0.93rem;
-  color: var(--ink-soft);
-  max-width: 82ch;
-}
-
 .video-panel {
   display: flex;
   flex-direction: column;
