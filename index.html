@@ -329,7 +329,7 @@
                   <td>0.40 <span class="ci">&plusmn; 0.06</span></td>
             </tr>
               <tr>
-                <td>&minus; Safety constraint</td>
+                <td>w/o safety constraint</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">Fixed &minus;30</td>
@@ -340,7 +340,7 @@
                   <td>0.38 <span class="ci">&plusmn; 0.05</span></td>
             </tr>
               <tr>
-                <td>&minus; 2&times;2 RNM</td>
+                <td>w/o RNM</td>
                 <td class="col-center ablation-diff">&mdash;</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center">Per-axis</td>
@@ -351,7 +351,7 @@
                   <td>410.3 <span class="ci">&plusmn; 3.7</span></td>
             </tr>
               <tr>
-                <td>&minus; Per-axis collision cost</td>
+                <td>w/o per-axis cost</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">Scalar</td>
@@ -362,7 +362,7 @@
                   <td>327.5 <span class="ci">&plusmn; 2.4</span></td>
             </tr>
               <tr>
-                <td>&minus; Per-axis credit</td>
+                <td>w/o per-axis credit</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">&mdash;</td>
                 <td class="col-center ablation-diff">Scalar</td>
@@ -373,7 +373,7 @@
                   <td>295.3 <span class="ci">&plusmn; 2.8</span></td>
             </tr>
               <tr>
-                <td>&minus; RNM &amp; safety constraint</td>
+                <td>w/o RNM and safety</td>
                 <td class="col-center ablation-diff">&mdash;</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-diff">Fixed &minus;30</td>
@@ -387,7 +387,7 @@
                 <td colspan="9"><span class="sticky-label">Design variant</span></td>
               </tr>
               <tr>
-                <td>Three multipliers</td>
+                <td>w/ three multipliers</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center ablation-yes">&check;</td>
                 <td class="col-center">Per-axis</td>
@@ -400,17 +400,17 @@
             </tbody>
           </table>
         </div>
-        <p class="table-note">Shaded cells mark what changes relative to WS-PPO (full). &ldquo;&minus; Per-axis credit&rdquo; corresponds to PPO-Lag with 2&times;2 RNM.</p>
+        <p class="table-note">Shaded cells mark what changes relative to WS-PPO (full). &ldquo;w/o per-axis credit&rdquo; corresponds to PPO-Lag with 2&times;2 RNM.</p>
 
         <div class="mech-split" style="margin-top: 20px;">
           <div class="fig-frame">
-            <img src="static/img/fig_ablation.webp?v=3" width="1050" height="876" alt="Training hits per episode and reach curves over 5 million steps for WS-PPO and four ablation variants: Three multipliers matches WS-PPO near 100%, removing RNM and safety reaches about 67%, removing only 2x2 RNM stays below about 20%, and removing per-axis collision cost stays below 1%." loading="lazy">
-            <p class="fig-caption">Only WS-PPO and Three multipliers combine low contacts with reliable 1 mm reach during training. (a) Hits per training episode on a log scale. (b) Episodes entering the 1 mm box at least once.</p>
+            <img src="static/img/fig_ablation.webp?v=4" width="1050" height="876" alt="Training hits per episode and reach curves over 5 million steps for WS-PPO and four ablation variants: w/ three multipliers matches WS-PPO near 100%, w/o RNM and safety reaches about 67%, w/o RNM stays below about 20%, and w/o per-axis cost stays below 1%." loading="lazy">
+            <p class="fig-caption">Only WS-PPO and w/ three multipliers combine low contacts with reliable 1 mm reach during training. (a) Hits per training episode on a log scale. (b) Episodes entering the 1 mm box at least once.</p>
           </div>
           <div class="prose">
-            <p>WS-PPO and Three multipliers follow the same curves. Both exceed 98% reach after 2.5M environment steps and end at 0.19 and 0.21 hits per episode.</p>
-            <p>Without per-axis cost, reach stays below 1%, and without the RNM it stays below 20% during stochastic exploration and drops to 0% in deterministic evaluation. Removing both the RNM and safety reaches 67% over the final 20 updates, but averages 4.68 hits per episode.</p>
-            <p>Both 0% ablations keep the multiplier settings of WS-PPO without separate tuning, so they do not separate credit assignment from penalty scale. DivC-PPO keeps its fixed &minus;30 penalty without a sweep, so its 9.1-point gap to WS-PPO cannot be fully separated from penalty magnitude.</p>
+            <p>WS-PPO and the w/ three multipliers variant follow the same curves. Both exceed 98% reach after 2.5M environment steps and end at 0.19 and 0.21 hits per episode.</p>
+            <p>Reach stays below 1% for the w/o per-axis cost variant. The w/o RNM variant stays below 20% during stochastic exploration and drops to 0% in deterministic evaluation. The w/o RNM and safety variant reaches 67% over the final 20 updates, but averages 4.68 hits per episode.</p>
+            <p>Both 0% variants (w/o RNM and w/o per-axis cost) keep the multiplier settings of WS-PPO without separate tuning, so they do not separate credit assignment from penalty scale. DivC-PPO keeps its fixed &minus;30 penalty without a sweep, so its 9.1-point gap to WS-PPO cannot be fully separated from penalty magnitude.</p>
           </div>
         </div>
       </div>
