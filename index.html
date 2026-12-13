@@ -108,8 +108,8 @@
       <h2 class="section-title">Abstract</h2>
     </div>
     <div class="prose">
-      <p>Guiding a robot arm to a small target inside a cluttered space with an eye-in-hand camera requires millimeter accuracy without hitting nearby obstacles. Per-axis reinforcement learning (RL), such as DivC-PPO, reaches millimeter accuracy without obstacle safety, and standard safe RL (PPO-Lag) charges a single contact to every movement direction, so a collision caused by moving forward also penalizes correct lateral and vertical motion. Based on this limitation, we propose Workspace-Sensing PPO (WS-PPO), a safe RL method that senses obstacles from the eye-in-hand depth camera and charges each collision only to the movement axes that caused it. WS-PPO summarizes the depth image into four nearness values, called a Region Nearness Map (RNM), and adjusts its safety weight in bounded steps so the large collision costs early in training cannot drive the weight up within a few updates.</p>
-      <p>On a simulated UR10e task with random static posts and held-out obstacle shapes, WS-PPO achieves 98.7% collision-free success and 0.40 mm median 3-D error over three seeds. With the same RNM input, DivC-PPO without a safety constraint reaches 89.6% collision-free success at 0.38 mm median error, and PPO and PPO-Lag never reach the target. Removing the RNM or per-axis collision costs stops the arm from reaching the target, and performance stays high across cost limits, denser side and rear posts, and depth noise on the RNM input.</p>
+      <p>Guiding a robot arm to a small target inside a cluttered enclosure with an eye-in-hand camera demands millimeter accuracy without obstacle contact. Per-axis reinforcement learning (DivC-PPO) achieves millimeter accuracy, but it lacks obstacle sensing and safety constraints. Standard safe RL (PPO-Lag) assigns one collision cost to the whole action, so a forward collision also penalizes correct lateral and vertical motion. Based on this limitation, we propose Workspace-Sensing PPO (WS-PPO), a safe RL method that senses obstacles with the eye-in-hand depth camera and assigns each collision to Cartesian axes via enclosure bounds or dominant contact forces. WS-PPO compresses the depth image into a four-value Region Nearness Map (RNM) and updates its safety multiplier in bounded steps so large early collision costs cannot distort later updates.</p>
+      <p>On a simulated UR10e task with random posts and test obstacle shapes, WS-PPO reaches 98.7% collision-free success and 0.40 mm median 3-D error. With the same RNM input, WS-PPO outperforms DivC-PPO without a safety constraint (89.6% at 0.38 mm) and cuts obstacle hits by 85%. Under the shared reward weights and PPO hyperparameters without separate tuning for each baseline, PPO and PPO-Lag fail to reach the target. Under the shared multiplier settings, removing either the RNM or per-axis costs prevents reaching the target. Performance stays high under denser side and rear posts and uniform RNM depth noise, but degrades under large front-post shifts and depth blinding.</p>
     </div>
   </div>
 </section>
@@ -132,7 +132,7 @@
         <div class="mech-split">
           <div class="fig-frame">
             <img src="static/img/fig1_overview.webp?v=2" width="1600" height="1448" alt="Safe vision-guided positioning task and WS-PPO control loop in Isaac Sim, showing start pose outside the cluttered enclosure, collision-free hold at the target within 1 mm, and the eye-in-hand RGB-D loop with YOLO11n and a 2x2 RNM.">
-            <p class="fig-caption">Safe vision-guided positioning task and WS-PPO control loop in Isaac Sim. Using eye-in-hand YOLO11n detections and a 2&times;2 RNM (bottom), WS-PPO guides the arm from outside the enclosure (top left) past posts to the target (top right).</p>
+            <p class="fig-caption">WS-PPO guides the arm past obstacles into the enclosure using eye-in-hand YOLO11n detections and a 2&times;2 RNM. The arm starts outside (top left), reads visual and nearness inputs (bottom), and holds within 1 mm per axis of the target (top right).</p>
           </div>
           <div class="prose">
             <p>YOLO11n locates only the target cylinder, leaving the surrounding enclosure and posts unseen. To sense obstacles without training a depth encoder, WS-PPO unprojects subsampled eye-in-hand depth pixels into the world frame after masking the gripper, detected target, floor, and out-of-range points.</p>
@@ -146,13 +146,13 @@
         <h3 class="subhead">WS-PPO training architecture</h3>
         <div class="fig-frame">
           <img src="static/img/fig2_architecture.webp?v=2" width="1800" height="730" alt="Overview of WS-PPO training across rollout and policy update: eye-in-hand RGB-D features and proprioception form the 16-D observation feeding the actor and separate reward and cost critics, contacts produce per-axis collision costs, and a clipped SGD update adjusts lambda before per-axis advantage mixing and PPO updates.">
-          <p class="fig-caption">Overview of WS-PPO training across rollout and policy update. During rollout (top), eye-in-hand RGB-D features and proprioception form <em>o<sub>t</sub></em>, and contacts produce per-axis collision costs. During optimization (bottom), clipped SGD updates &lambda; before per-axis advantage mixing and PPO updates.</p>
+          <p class="fig-caption">WS-PPO handles contacts through per-axis collision costs and one clipped multiplier. During rollout (top), eye-in-hand RGB-D features and proprioception form <em>o<sub>t</sub></em>, and contacts produce per-axis collision costs. During optimization (bottom), clipped SGD updates &lambda; before per-axis advantage mixing and PPO updates.</p>
         </div>
 
         <div class="two-col-eq">
           <div class="eq-card">
             <h4>Per-axis collision cost</h4>
-            <p>Contact is moved out of the reward into a per-axis cost stream <em>c<sub>t,i</sub></em> &isin; {0, 1}. An axis is responsible when the gripper box leaves the enclosure's safe range along that axis. If no axis is violated (such as arm-link, clutter, or post contact), the axes carrying the largest contact-force components are responsible.</p>
+            <p>Contact is moved out of the reward into a per-axis cost stream <em>c<sub>t,i</sub></em> &isin; {0, 1}. An axis is responsible when the gripper box leaves the enclosure's safe range along that axis (&plusmn;60 cm laterally across the front opening, &plusmn;65 cm inside the cavity, with a back wall). If no bound is violated (such as arm-link, clutter, or post contact), a heuristic charges every axis whose contact-force magnitude is at least half of the largest component. One contact step can charge more than one axis.</p>
             <div class="eq"><math display="block"><msub><mi>c</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true">{</mo><mtable><mtr><mtd style="text-align:left"><mn>1</mn></mtd><mtd style="text-align:left"><mrow><mtext>&nbsp;if axis&nbsp;</mtext><mi>i</mi><mtext>&nbsp;is responsible at step&nbsp;</mtext><mi>t</mi></mrow></mtd></mtr><mtr><mtd style="text-align:left"><mn>0</mn></mtd><mtd style="text-align:left"><mtext>&nbsp;otherwise</mtext></mtd></mtr></mtable></mrow></math></div>
             <p>Each axis then mixes its reward and cost advantages:</p>
             <div class="eq"><math display="block"><msub><mi>Â</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi mathvariant="normal">norm</mi><mrow><mo>(</mo><msubsup><mi>A</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mi>r</mi></msubsup><mo>)</mo></mrow><mo>−</mo><mi>λ</mi><mrow><mo>(</mo><msubsup><mi>A</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mi>c</mi></msubsup><mo>−</mo><mi mathvariant="normal">mean</mi><mrow><mo>(</mo><msubsup><mi>A</mi><mi>i</mi><mi>c</mi></msubsup><mo>)</mo></mrow><mo>)</mo></mrow></mrow><mrow><mn>1</mn><mo>+</mo><mi>λ</mi></mrow></mfrac></math><dl class="eq-where"><dt><math><mrow><msubsup><mi>A</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mi>r</mi></msubsup><mo>,</mo><msubsup><mi>A</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mi>c</mi></msubsup></mrow></math></dt><dd>reward and cost advantages of axis <em>i</em> (GAE)</dd><dt><math><mi mathvariant="normal">norm</mi></math></dt><dd>standardize over the rollout, per axis</dd><dt><math><mrow><mi>λ</mi><mo>≥</mo><mn>0</mn></mrow></math></dt><dd>one multiplier shared by the three axes</dd></dl></div>
@@ -160,8 +160,8 @@
 
           <div class="eq-card">
             <h4>Clipped SGD multiplier update</h4>
-            <p>Clipping the cost excess to [&minus;1, 1] bounds every step of &lambda;, so large early collision counts cannot make it jump.</p>
-            <div class="eq"><math display="block"><mi>λ</mi><mo>←</mo><mi mathvariant="normal">max</mi><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mi>λ</mi><mo>+</mo><mi>η</mi><mo>·</mo><mi mathvariant="normal">clip</mi><mrow><mo>(</mo><msub><mi>J</mi><mi>c</mi></msub><mo>−</mo><mi>d</mi><mo>,</mo><mn>−1</mn><mo>,</mo><mn>1</mn><mo>)</mo></mrow><mo>)</mo></mrow></math><dl class="eq-where"><dt><math><msub><mi>J</mi><mi>c</mi></msub></math></dt><dd>mean contact steps per episode in the rollout</dd><dt><math><mi>d</mi></math></dt><dd>cost limit, 0.1</dd><dt><math><mi>η</mi></math></dt><dd>step size, 0.035 (so each step moves &lambda; by at most 0.035)</dd></dl></div>
+            <p>Early in training, contact steps per episode sit far above the cost limit, so an unclipped SGD step makes &lambda; jump and an unclipped Adam step shrinks later updates. Clipping the cost excess to [&minus;1, 1] bounds every step of &lambda;.</p>
+            <div class="eq"><math display="block"><mi>λ</mi><mo>←</mo><mi mathvariant="normal">max</mi><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mi>λ</mi><mo>+</mo><mi>η</mi><mo>·</mo><mi mathvariant="normal">clip</mi><mrow><mo>(</mo><msub><mi>J</mi><mi>c</mi></msub><mo>−</mo><mi>d</mi><mo>,</mo><mn>−1</mn><mo>,</mo><mn>1</mn><mo>)</mo></mrow><mo>)</mo></mrow></math><dl class="eq-where"><dt><math><msub><mi>J</mi><mi>c</mi></msub></math></dt><dd>mean total contact steps per episode in the rollout (each contact step counts once, even when several axes are charged)</dd><dt><math><mi>d</mi></math></dt><dd>cost limit, 0.1</dd><dt><math><mi>η</mi></math></dt><dd>step size, 0.035 (so each step moves &lambda; by at most 0.035)</dd></dl></div>
           </div>
         </div>
       </div>
@@ -173,7 +173,7 @@
   <div class="wrap section-grid">
     <div>
       <h2 class="section-title">Nominal results</h2>
-      <p class="section-lead">Deterministic evaluation over 3 seeds (256 episodes per seed) on held-out obstacle shapes with random static posts. All methods share the same 2&times;2 RNM observation.</p>
+      <p class="section-lead">Deterministic evaluation over 3 seeds (256 episodes per seed) on test obstacle shapes with random static posts. All methods share the same 2&times;2 RNM observation.</p>
     </div>
     <div>
       <div class="table-wrap">
@@ -224,7 +224,7 @@
           </tbody>
         </table>
       </div>
-      <p class="table-note">Values report mean &plusmn; sample standard deviation across three seeds (256 deterministic episodes per seed). Approach success requires holding the tool point within 1 mm per axis for 20 consecutive steps. Collision-free success adds zero obstacle hits across the episode. Non-Lagrangian baselines keep a fixed &minus;30 contact penalty in reward. The mean error of WS-PPO lies far above its median because four episodes of seed 46 stop about 400 mm from the target.</p>
+      <p class="table-note">Values report mean &plusmn; sample standard deviation across three seeds (256 deterministic episodes per seed). Approach success requires holding the tool point within 1 mm per axis for 20 consecutive steps. Collision-free success adds zero obstacle hits across the episode. Non-Lagrangian baselines keep a fixed &minus;30 contact penalty in reward, which was not swept. PPO and PPO-Lag triple the shared reward weights and reuse the shared PPO hyperparameters without separate tuning. The mean error of WS-PPO lies far above its median because four episodes of seed 46 stop about 400 mm from the target.</p>
 
       <div class="chart-box">
         <div class="chart-head">
@@ -278,8 +278,8 @@
 
       <div class="mech-split" style="margin-top: 24px;">
         <div class="fig-frame">
-          <img src="static/img/fig_training.webp" width="1050" height="1080" alt="Training curves over 5 million environment steps comparing PPO, PPO-Lag, DivC-PPO, and WS-PPO on hits per episode and percentage of episodes reaching 1 mm." loading="lazy">
-          <p class="fig-caption">WS-PPO ends training with fewer contacts than DivC-PPO and reaches the 1 mm box in almost every episode. (a) Hits per training episode. (b) Episodes entering the 1 mm box.</p>
+          <img src="static/img/fig_training.webp?v=3" width="1050" height="1215" alt="Training curves over 5 million environment steps comparing PPO, PPO-Lag, DivC-PPO, and WS-PPO on hits per episode and percentage of episodes reaching 1 mm." loading="lazy">
+          <p class="fig-caption">WS-PPO finishes training with fewer contacts than DivC-PPO at the same 1 mm reach. (a) Hits per training episode on a log scale. (b) Episodes entering the 1 mm box at least once. Curves show five-update smoothed three-seed means with one sample standard deviation shaded.</p>
         </div>
         <div class="prose">
           <h3 class="subhead">Training dynamics across methods</h3>
@@ -404,12 +404,13 @@
 
         <div class="mech-split" style="margin-top: 20px;">
           <div class="fig-frame">
-            <img src="static/img/fig_ablation.webp" width="1050" height="570" alt="Training reach curves over 5 million steps for WS-PPO and four ablation variants: Three multipliers matches WS-PPO near 100%, removing RNM and safety reaches about 67%, removing only 2x2 RNM stays below about 20%, and removing per-axis collision cost stays below 1%." loading="lazy">
-            <p class="fig-caption">Training episodes entering the 1 mm box for each ablation variant.</p>
+            <img src="static/img/fig_ablation.webp?v=3" width="1050" height="876" alt="Training hits per episode and reach curves over 5 million steps for WS-PPO and four ablation variants: Three multipliers matches WS-PPO near 100%, removing RNM and safety reaches about 67%, removing only 2x2 RNM stays below about 20%, and removing per-axis collision cost stays below 1%." loading="lazy">
+            <p class="fig-caption">Only WS-PPO and Three multipliers combine low contacts with reliable 1 mm reach during training. (a) Hits per training episode on a log scale. (b) Episodes entering the 1 mm box at least once.</p>
           </div>
           <div class="prose">
-            <p>WS-PPO and Three multipliers enter the 1 mm box in at least 98% of episodes after 2.5M steps and follow the same curve.</p>
-            <p>The variant without per-axis cost enters the box in less than 1% of episodes, and the variant without the RNM stays below about 20%. Without the RNM and the safety constraint, the policy enters the box in 67% of episodes over the final 20 updates.</p>
+            <p>WS-PPO and Three multipliers follow the same curves. Both exceed 98% reach after 2.5M environment steps and end at 0.19 and 0.21 hits per episode.</p>
+            <p>Without per-axis cost, reach stays below 1%, and without the RNM it stays below 20% during stochastic exploration and drops to 0% in deterministic evaluation. Removing both the RNM and safety reaches 67% over the final 20 updates, but averages 4.68 hits per episode.</p>
+            <p>Both 0% ablations keep the multiplier settings of WS-PPO without separate tuning, so they do not separate credit assignment from penalty scale. DivC-PPO keeps its fixed &minus;30 penalty without a sweep, so its 9.1-point gap to WS-PPO cannot be fully separated from penalty magnitude.</p>
           </div>
         </div>
       </div>
@@ -428,7 +429,7 @@
             <div class="panel-foot">With every contact charged to X, Y, and Z alike, the arm stops outside the enclosure instead of entering.</div>
           </div>
           <div class="prose">
-            <p>Charging every contact step as a scalar cost to all three Cartesian axes prevents the arm from reaching the target on every seed (0.0% approach success, 327.5 mm median 3-D error). Charging only the responsible axes keeps motion along uninvolved axes unpenalized.</p>
+            <p>Charging every contact step as a scalar cost to all three Cartesian axes makes the policy stall outside the enclosure on every seed (0.0% approach success, 327.5 mm median 3-D error), likely because each hit charges all three axis cost streams. This variant keeps the multiplier settings of WS-PPO without separate tuning.</p>
           </div>
         </div>
       </div>
@@ -447,7 +448,7 @@
 
       <div class="mech-item">
         <h3>Multiplier update rule: clipped SGD vs. SafePO default Adam</h3>
-        <p class="mech-desc">Keeping all other WS-PPO settings identical, we replace only the clipped SGD multiplier step with the default Adam update of SafePO. Adam lowers collision-free success from 98.7% to 94.7% and raises hits per episode from 0.017 to 0.055, at comparable median 3-D error (0.34 and 0.40 mm).</p>
+        <p class="mech-desc">Keeping all other WS-PPO settings identical, we replace only the clipped SGD multiplier step with the default Adam update of SafePO. Adam lowers collision-free success from 98.7% to 94.7% and raises hits per episode from 0.017 to 0.055, at comparable median 3-D error (0.34 and 0.40 mm). This control changes the optimizer and the clip together, so it does not isolate the clip alone.</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -484,7 +485,7 @@
         <div class="mech-split" style="margin-top: 20px;">
           <div class="fig-frame">
             <img src="static/img/fig_lambda_update.webp" width="1050" height="480" alt="Lagrange multiplier over 5 million environment steps: clipped SGD (WS-PPO) rises steadily to 3.91 while Adam (SafePO) levels off near 1.41." loading="lazy">
-            <p class="fig-caption">Clipped SGD raises the multiplier &lambda; steadily, but Adam levels off after early contact spikes.</p>
+            <p class="fig-caption">Clipped SGD keeps raising the multiplier &lambda;, but Adam levels off early.</p>
           </div>
           <div class="prose">
             <p>Adam divides each step by the average size of its past gradients, so the large early costs keep the multiplier steps small for the rest of training. The multiplier ends at 1.41 compared with 3.91 for WS-PPO.</p>
@@ -539,11 +540,11 @@
         <div class="mech-split" style="margin-top: 20px;">
           <div class="fig-frame">
             <img src="static/img/fig_lambda_limit.webp" width="1050" height="480" alt="Multiplier lambda trajectories over 5 million steps across cost limits d = 0.01, 0.1, and 1.0: all three rise together until about 2 million steps, then d = 0.01 and 0.1 keep rising to 4.23 and 3.91 while d = 1.0 falls to 1.37." loading="lazy">
-            <p class="fig-caption">Multiplier &lambda; for cost limits <em>d</em> = 0.01, 0.1, and 1.0.</p>
+            <p class="fig-caption">Clipped SGD keeps raising &lambda; under the stricter cost limits <em>d</em> = 0.01 and 0.1, and lowers it for <em>d</em> = 1.0.</p>
           </div>
           <div class="prose">
-            <p>The multipliers rise together until about 2M steps, because the clipped step has the same size whenever the contact cost stays far above each limit.</p>
-            <p>After 2.6M steps, the contact cost drops below <em>d</em> = 1.0 and only its multiplier falls to 1.37, while the other two keep rising to 4.23 and 3.91. Median 3-D errors stay at 0.35&ndash;0.40 mm, so WS-PPO is not sensitive to <em>d</em> across this range.</p>
+            <p>The multipliers rise together until about 2M steps, because the clipped update saturates at +&eta; whenever early collision cost stays far above each limit.</p>
+            <p>After 2.6M steps, the collision cost falls below <em>d</em> = 1.0 so its multiplier declines to 1.37, and the stricter limits keep rising to 4.23 and 3.91. Median 3-D errors stay at 0.35&ndash;0.40 mm across this range.</p>
           </div>
         </div>
       </div>
@@ -608,8 +609,8 @@
             <p class="fig-caption">Five RNM grid resolutions on the same eye-in-hand frame. Numbers give the maximum nearness per region, and the green border marks the nominal 2&times;2 grid.</p>
           </div>
           <div class="prose">
-            <p>On this task, 1&times;1 already detects nearby front posts and suffices to separate high and low entry paths, but a single scalar discards horizontal and vertical obstacle direction.</p>
-            <p>WS-PPO keeps 2&times;2 as the nominal grid because it preserves quadrant direction at comparable success (98.7% vs. 99.7%). Finer grids (2&times;4 to 6&times;8) expand the observation from 16 to 60 dimensions, lowering approach success within the fixed 5M-step budget while hits per episode remain low.</p>
+            <p>On this task, 1&times;1 matches or exceeds 2&times;2 on every metric because detecting front posts already separates high and low paths.</p>
+            <p>We keep 2&times;2 as the nominal grid to preserve horizontal and vertical cues, but testing whether four regions help on direction-dependent layouts is left to future work. Finer grids (2&times;4 to 6&times;8) expand the observation from 16 to 60 dimensions, lowering approach success within the fixed 5M-step budget while hits per episode remain low.</p>
           </div>
         </div>
       </div>
@@ -622,18 +623,34 @@
   <div class="wrap section-grid">
     <div>
       <h2 class="section-title">Robustness and limits</h2>
-      <p class="section-lead">Zero-shot perturbations on obstacle density, front-post position, RNM depth noise, and depth holes without retraining (WS-PPO, 3 seeds).</p>
+      <p class="section-lead">Zero-shot tests of the trained WS-PPO policies under RNM depth perturbations and post-layout changes, without retraining (3 seeds). Depth perturbations affect only the RNM input and leave target observations clean.</p>
     </div>
     <div class="robust-stack">
       <div class="fig-frame">
-        <img src="static/img/fig_q3_robustness.webp" width="2362" height="660" alt="Four-panel robustness plot showing WS-PPO collision-free success across denser side/rear posts, shifted front posts, uniform RNM depth noise, and blanked depth holes." loading="lazy">
-        <p class="fig-caption">WS-PPO keeps 98.3&ndash;98.8% collision-free success with denser side and rear posts and 98.6&ndash;99.5% under &plusmn;10 mm depth noise. It drops when front posts move 3 cm toward the target (78.6%) or when 25% of RNM depth points are blinded (89.1%). In (a), T1&ndash;T4 place 1/1/1, 2/2/1, 2/2/2, and 2/2/3 left/right/rear posts at 3, 2, 1.5, and 1 cm clearance from the gripper footprint.</p>
+        <img src="static/img/fig_q3_robustness.webp?v=3" width="2362" height="660" alt="Four-panel robustness plot showing WS-PPO collision-free success under uniform RNM depth noise, blinded RNM depth points, denser side and rear posts, and shifted front posts." loading="lazy">
+        <p class="fig-caption">WS-PPO keeps 98.6&ndash;99.5% collision-free success under &plusmn;10 mm depth noise and 98.3&ndash;98.8% with denser side and rear posts. It drops when 25% of RNM depth points are blinded (89.1%) or when front posts move 3 cm toward the target (78.6%). In (c), T1&ndash;T4 place 1/1/1, 2/2/1, 2/2/2, and 2/2/3 left/right/rear posts at 3, 2, 1.5, and 1 cm clearance from the gripper footprint.</p>
+      </div>
+
+      <div class="prose">
+        <p>Uniform depth noise up to &plusmn;10 mm leaves collision-free success and hit counts unchanged, because these errors are small relative to the 20 cm nearness scale &ell;<sub>n</sub> and 21 cm saturation reach. In contrast, blinding 5% to 25% of RNM depth points across 1 to 3 boxes removes obstacle readings from the affected regions and raises hit counts. At 25% blinded points, 7.0% of episodes reach the target with a hit and 3.9% miss it, so most failures come from collisions.</p>
+        <p>Adding 3 to 7 side and rear posts keeps collision-free success within 0.5 percentage points of nominal down to 1 cm clearance. Because every layout leaves the gripper footprint clear, a straight descent onto the target avoids these posts.</p>
+      </div>
+
+      <div class="mech-split">
+        <div class="fig-frame">
+          <img src="static/img/fig_trajectory.webp?v=3" width="1050" height="615" alt="Median fingertip height above the target along the approach for front posts shifted by -3, 0, and +3 cm: the approach arc stays nearly fixed, so clearance above the post top narrows from 3.7 to 2.5 cm." loading="lazy">
+          <p class="fig-caption">The approach arc stays nearly fixed under front-post shifts, so fingertip clearance narrows at +3 cm. Curves show median fingertip height above the target across 384 traced bottom-mode episodes, 128 per seed.</p>
+        </div>
+        <div class="prose">
+          <p>Each front-shift condition evaluates 256 bottom-mode episodes per seed, so the 0 cm reference is a bottom-mode result. Moving the front posts toward the robot leaves performance near that reference, and moving them toward the target lowers both approach and collision-free success with each centimeter.</p>
+          <p>At +3 cm, 16.8% of episodes miss the target and 4.6% reach it after a hit, so most failures are missed approaches. The approach arc stays nearly fixed, so median fingertip clearance above the front post narrows from 3.3 cm at nominal to 2.5 cm at +3 cm.</p>
+        </div>
       </div>
 
       <div class="prose">
         <h3 class="subhead">Limitations</h3>
-        <p>All results come from one positioning task with one UR10e arm and a fixed-height cylinder in simulation over three seeds, and every compared model belongs to the PPO family. We do not compare against PID-Lagrangian controllers, non-Lagrangian safe RL, or motion planners. During training, the reward uses the simulator state, and the per-axis collision cost assumes known enclosure bounds, so only the contact-force rule applies to unmodeled obstacles. Training also ends before the contact cost meets the limit of 0.1. Over the final 20 updates, the cost averages 0.44 contact steps per episode and &lambda; is still rising, so strict constraint satisfaction during training is not guaranteed.</p>
-        <p>On the perception side, the RNM summarizes a single eye-in-hand depth frame without observation history, so overhead posts outside the camera view are not sensed directly. In the robustness tests, shifting front posts 3 cm toward the target drops collision-free success to 78.6% because the approach arc does not rise enough to clear them. Blinding 25% of RNM depth points lowers collision-free success to 89.1% and raises hits per episode to 0.840 because missing depth removes obstacle nearness from a single-frame map. The depth-noise test also perturbs only the RNM input and keeps the target observation clean. Physical robot tests with a real depth camera, together with wider post randomization and short observation history, are needed to confirm transfer outside simulation.</p>
+        <p>All results come from one positioning task with one UR10e arm and a fixed-height cylinder in simulation over three seeds, and every compared model belongs to the PPO family. We do not compare against PID-Lagrangian controllers, non-Lagrangian safe RL, or motion planners. During training, the reward uses the simulator state, and the per-axis collision cost assumes known enclosure bounds, so only the 0.5 contact-force heuristic applies to unmodeled obstacles. We did not measure the attribution accuracy or threshold sensitivity of this heuristic. Training also ends before the collision cost meets the limit of 0.1. Over the final 20 updates, the cost averages 0.44 contact steps per episode and &lambda; is still rising. Within this step budget, &lambda; acts as a rising penalty weight, and strict constraint satisfaction during training is not guaranteed.</p>
+        <p>On the perception side, the RNM reads a single eye-in-hand depth frame without history, so overhead posts outside the camera view go unseen and blinded regions erase obstacle nearness. Because nearness is measured only to the gripper base and saturates within 21 cm, the RNM does not represent clearance along the upper arm links or separate points inside fingertip reach. Under large front-post shifts toward the target, the nearly fixed approach arc also leaves less clearance above the posts. Confirming transfer outside simulation will require real-robot evaluation with a physical depth camera, wider post randomization, and short observation history.</p>
       </div>
     </div>
   </div>

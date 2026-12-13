@@ -36,4 +36,4 @@ Deploy directly from this repository on Vercel:
 python3 tools/build_assets.py
 ```
 
-Requires `pdftocairo` and Python with OpenCV (`cv2`) supporting VP9 WebM encoding. Reads the existing Isaac Sim rollout videos and locked paper figures from `../UnsObsStage2/play_outputs/`.
+Requires `pdftocairo` and Python with OpenCV (`cv2`) supporting VP9 WebM encoding. Reads the Isaac Sim rollout videos from `../UnsObsStage2/play_outputs/` and the training, ablation, and trajectory figures from `../Writing/paper-ws-ppo/figures/`.
